@@ -28,13 +28,12 @@
     .title {
       font-size: 16px;
       font-weight: bold;
-      text-transform: uppercase;
       border-bottom: 1px solid #000;
       padding-bottom: 5px;
       margin-bottom: 10px;
     }
     .big { font-size: 32px; font-weight: bold; }
-    .row { font-size: 20px; margin: 6px 0; }
+    .row { font-size: 18px; margin: 6px 0; line-height: 1.5; }
     .small { font-size: 14px; color: #333; margin-top: 8px; }
   </style>
 </head>
@@ -52,7 +51,63 @@
     <div class="row" id="weather-hum"></div>
   </div>
 
- // 2. 讀取 4 條指定巴士到站時間 (101 聯營路線用城巴 API 會一併顯示九巴及城巴班次)
+  <!-- 2. 巴士實時到站時間 -->
+  <div class="box">
+    <div class="title">巴士到站時間</div>
+    <div class="row" id="bus-eta">載入中...</div>
+  </div>
+
+  <!-- 3. 美股即時報價 -->
+  <div class="box">
+    <div class="title">美股即時報價</div>
+    <div class="row" id="stock-info">載入中...</div>
+  </div>
+
+  <!-- 4. 航班資訊 -->
+  <div class="box">
+    <div class="title">航班資訊</div>
+    <div class="row" id="flight-info">香港機場離港/抵港：可按需要綁定指定航班編號</div>
+  </div>
+
+  <div class="small" id="updated">最後更新：--</div>
+
+  <script>
+    function updateClock() {
+      var now = new Date();
+      var h = ('0' + now.getHours()).slice(-2);
+      var m = ('0' + now.getMinutes()).slice(-2);
+      document.getElementById('clock').innerHTML = h + ':' + m;
+      document.getElementById('date').innerHTML =
+        now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+      document.getElementById('updated').innerHTML = '每 60 秒自動刷新 | 最後更新：' + h + ':' + m;
+    }
+
+    function getJSON(url, callback) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          try {
+            callback(JSON.parse(xhr.responseText));
+          } catch (e) {}
+        }
+      };
+      xhr.send();
+    }
+
+    // 1. 香港天文台天氣
+    getJSON('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc', function(data) {
+      if (data.temperature && data.temperature.data.length > 0) {
+        var temp = data.temperature.data[0].value;
+        var place = data.temperature.data[0].place;
+        document.getElementById('weather-temp').innerHTML = temp + '°C (' + place + ')';
+      }
+      if (data.humidity && data.humidity.data.length > 0) {
+        document.getElementById('weather-hum').innerHTML = '相對濕度：' + data.humidity.data[0].value + '%';
+      }
+    });
+
+    // 2. 4 條指定巴士到站時間
     var busList = [
       { label: '101 往觀塘 (軍器廠街)', route: '101', stopId: '002427' },
       { label: '101 往堅尼地城 (金鐘)', route: '101', stopId: '001140' },
@@ -82,100 +137,22 @@
       })(busList[b]);
     }
 
-  // 3. 讀取多隻美股報價 (將 YOUR_API_KEY 換成你嘅 Finnhub Key)
+    // 3. 多隻美股即時報價
     var finnhubKey = 'dcp8779r01qmk0lug2t0dcp8779r01qmk0lug2tg';
-    var stockSymbols = ['AAPL', 'JPM', 'TSLA', 'V', 'SPX', 'PLTR', 'CRWD', 'QQQ']; // 喺呢度增減你睇開嘅美股代號
+    var stockSymbols = ['AAPL', 'JPM', 'TSLA', 'V', 'SPX', 'PLTR', 'CRWD', 'QQQ'];
 
-    if (finnhubKey !== 'dcp8779r01qmk0lug2t0dcp8779r01qmk0lug2tg') {
-      document.getElementById('stock-info').innerHTML = '';
-      for (var s = 0; s < stockSymbols.length; s++) {
-        (function(symbol) {
-          getJSON('https://finnhub.io/api/v1/quote?symbol=' + symbol + '&token=' + finnhubKey, function(data) {
-            if (data.c) {
-              var sign = data.dp >= 0 ? '+' : '';
-              var line = document.createElement('div');
-              line.innerHTML = symbol + '：$' + data.c.toFixed(2) + ' (' + sign + data.dp.toFixed(2) + '%)';
-              document.getElementById('stock-info').appendChild(line);
-            }
-          });
-        })(stockSymbols[s]);
-      }
-    }
-  <!-- 4. 航班 / 備忘提示 -->
-  <div class="box">
-    <div class="title">航班資訊</div>
-    <div class="row" id="flight-info">香港機場離港/抵港：可按需要綁定指定航班編號</div>
-  </div>
-
-  <div class="small" id="updated">最後更新：--</div>
-
-  <script>
-    // 更新時鐘
-    function updateClock() {
-      var now = new Date();
-      var h = ('0' + now.getHours()).slice(-2);
-      var m = ('0' + now.getMinutes()).slice(-2);
-      document.getElementById('clock').innerHTML = h + ':' + m;
-      document.getElementById('date').innerHTML =
-        now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
-      document.getElementById('updated').innerHTML = '每 60 秒自動刷新 | 最後更新：' + h + ':' + m;
-    }
-
-    // 通用舊版瀏覽器數據讀取函數
-    function getJSON(url, callback) {
-      var xhr = new XMLHttpRequest();
-      xhr.open('GET', url, true);
-      xhr.onreadystatechange = function() {
-        if (xhr.readyState === 4 && xhr.status === 200) {
-          try {
-            callback(JSON.parse(xhr.responseText));
-          } catch (e) {}
-        }
-      };
-      xhr.send();
-    }
-
-    // 1. 讀取香港天文台天氣 (取天文台總部及濕度)
-    getJSON('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc', function(data) {
-      if (data.temperature && data.temperature.data.length > 0) {
-        var temp = data.temperature.data[0].value;
-        var place = data.temperature.data[0].place;
-        document.getElementById('weather-temp').innerHTML = temp + '°C (' + place + ')';
-      }
-      if (data.humidity && data.humidity.data.length > 0) {
-        document.getElementById('weather-hum').innerHTML = '相對濕度：' + data.humidity.data[0].value + '%';
-      }
-    });
-
-    // 2. 讀取城巴到站時間 (範例：中環交易廣場 001031，4號線)
-    var stopId = '001031';
-    var route = '4';
-    getJSON('https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/' + stopId + '/' + route, function(data) {
-      if (data.data && data.data.length > 0) {
-        var html = '';
-        var count = 0;
-        for (var i = 0; i < data.data.length; i++) {
-          if (data.data[i].eta && count < 3) {
-            var etaTime = data.data[i].eta.substring(11, 16);
-            html += '路線 ' + route + '：' + etaTime + ' (' + data.data[i].dest_tc + ')<br>';
-            count++;
+    document.getElementById('stock-info').innerHTML = '';
+    for (var s = 0; s < stockSymbols.length; s++) {
+      (function(symbol) {
+        getJSON('https://finnhub.io/api/v1/quote?symbol=' + symbol + '&token=' + finnhubKey, function(data) {
+          if (data.c) {
+            var sign = data.dp >= 0 ? '+' : '';
+            var line = document.createElement('div');
+            line.innerHTML = '<b>' + symbol + '</b>：$' + data.c.toFixed(2) + ' (' + sign + data.dp.toFixed(2) + '%)';
+            document.getElementById('stock-info').appendChild(line);
           }
-        }
-        document.getElementById('bus-eta').innerHTML = html || '暫無班次資料';
-      }
-    });
-
-    // 3. 讀取股票報價 (將 YOUR_API_KEY 換成免費 Finnhub Key)
-    var finnhubKey = 'YOUR_API_KEY';
-    var stockSymbol = 'AAPL';
-    if (finnhubKey !== 'YOUR_API_KEY') {
-      getJSON('https://finnhub.io/api/v1/quote?symbol=' + stockSymbol + '&token=' + finnhubKey, function(data) {
-        if (data.c) {
-          var sign = data.dp >= 0 ? '+' : '';
-          document.getElementById('stock-info').innerHTML =
-            stockSymbol + '：$' + data.c.toFixed(2) + ' (' + sign + data.dp.toFixed(2) + '%)';
-        }
-      });
+        });
+      })(stockSymbols[s]);
     }
 
     updateClock();
