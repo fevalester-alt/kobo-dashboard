@@ -48,6 +48,16 @@
       sources: [
         { co: '城', type: 'ctb', stopId: '002479', route: '10', dir: 'O' }
       ]
+    },
+    {
+      id: 'bus-10-np-davis',
+      route: '10',
+      dest: '往北角碼頭',
+      stopName: '爹核士街 · 吉席街',
+      joint: false,
+      sources: [
+        { co: '城', type: 'ctb', stopId: '001022', route: '10', dir: 'O' }
+      ]
     }
   ];
 
