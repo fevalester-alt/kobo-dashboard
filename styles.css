@@ -2154,49 +2154,35 @@ body.theme-mono .index-chg.down {
   border: 1.5px solid #000000;
 }
 
-/* ==================== KOBO ROTATE STAGE & 2-COLUMN LANDSCAPE MODE ==================== */
-html.rot-active,
-body.rot-active {
-  overflow: hidden;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
+/* ==================== ZOOM-SAFE SCALE MODES (精簡 / 標準 / 放大) ==================== */
+/* Uses pure font/spacing adjustments (no CSS transform) for 100% crisp Kobo QtWebKit text */
+body.scale-sm .page {
+  font-size: 12px;
 }
+body.scale-sm .clock { font-size: 40px; }
+body.scale-sm .weather-temp { font-size: 32px; }
+body.scale-sm .bus-row td { padding: 5px 8px; }
+body.scale-sm .route-badge { width: 44px; font-size: 15px; padding: 3px 0; }
+body.scale-sm .bus-dest { font-size: 14px; }
+body.scale-sm .eq-price { font-size: 15px; }
+body.scale-sm .index-price { font-size: 16px; }
+body.scale-sm .equity-card { padding: 6px 8px; }
 
-body.rot-active .page {
-  position: absolute;
-  top: 0;
-  left: 0;
-  max-width: none;
-  margin: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  -webkit-transform-origin: 0 0;
-  transform-origin: 0 0;
-  background-color: #f4f1ea;
-}
+body.scale-lg .clock { font-size: 62px; }
+body.scale-lg .weather-temp { font-size: 48px; }
+body.scale-lg .bus-dest { font-size: 18px; }
+body.scale-lg .bus-stop { font-size: 13px; }
+body.scale-lg .eta-min { font-size: 17px; }
+body.scale-lg .eq-sym { font-size: 17px; }
+body.scale-lg .eq-price { font-size: 21px; }
+body.scale-lg .index-price { font-size: 23px; }
+body.scale-lg .cal-num { font-size: 18px; }
+body.scale-lg .cal-lunar { font-size: 11px; }
 
-body.theme-mono.rot-active .page {
-  background-color: #ffffff;
-}
-
-.ctrl-btn.rot-on {
-  background-color: #1e3a5f;
-  color: #ffffff;
-  border-color: #1e3a5f;
-}
-
-body.theme-mono .ctrl-btn.rot-on {
-  background-color: #000000;
-  color: #ffffff;
-  border-color: #000000;
-}
-
-/* Landscape wide 2-column desk layout (Kobo Elipsa rotated OR iPad/desktop landscape) */
+/* Landscape wide 2-column desk layout (native Kobo Elipsa / iPad / desktop landscape) */
 body.is-landscape .page {
-  max-width: 1260px;
-  padding: 10px 18px 8px 18px;
+  max-width: 1280px;
+  padding: 10px 16px 8px 16px;
 }
 
 body.is-landscape .masthead {
@@ -2395,6 +2381,22 @@ body.is-landscape .page-dots-bar {
 
 body.is-landscape .swipe-hint {
   display: none;
+}
+
+@media (max-width: 980px) {
+  body.is-landscape .index-strip {
+    display: block;
+    width: 100%;
+    margin-left: 0;
+  }
+  body.is-landscape .index-tile {
+    display: block;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  body.is-landscape .bus-etas-cell {
+    width: auto;
+  }
 }
 
 /* ==================== NARROW SCREEN ADAPTATION ==================== */

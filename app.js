@@ -307,23 +307,23 @@
     return false;
   }
 
-  // ==================== THEME & KOBO ROTATION / LANDSCAPE CONTROLLER ====================
+  // ==================== THEME, SCALE & NATIVE LANDSCAPE CONTROLLER ====================
   var currentTheme = 'color';
-  var rotateMode = '0'; // '0' = normal, '90' = clockwise landscape, '270' = counter-clockwise landscape
+  var scaleMode = 'md'; // 'sm' = 精簡, 'md' = 標準, 'lg' = 放大
   var isLandscapeMode = false;
   var stockQuoteCache = {};
 
   function computeIsLandscape() {
-    if (rotateMode === '90' || rotateMode === '270') return true;
     var w = window.innerWidth || document.documentElement.clientWidth || 800;
     var h = window.innerHeight || document.documentElement.clientHeight || 1000;
-    return w >= 960 && w > h;
+    return w > h && w >= 680;
   }
 
   function syncRootClasses() {
     var cls = [];
     if (currentTheme === 'mono') cls.push('theme-mono');
-    if (rotateMode === '90' || rotateMode === '270') cls.push('rot-active');
+    if (scaleMode === 'sm') cls.push('scale-sm');
+    if (scaleMode === 'lg') cls.push('scale-lg');
     if (isLandscapeMode) cls.push('is-landscape');
     var clsStr = cls.join(' ');
     document.documentElement.className = clsStr;
@@ -350,52 +350,20 @@
     }
   }
 
-  function applyRotation(mode, skipGridRerender) {
-    var prevLand = isLandscapeMode;
-    rotateMode = (mode === '90' || mode === '270') ? mode : '0';
-    isLandscapeMode = computeIsLandscape();
-    storageSet('kobo_dash_rotate', rotateMode);
+  function applyScale(mode) {
+    scaleMode = (mode === 'sm' || mode === 'lg') ? mode : 'md';
+    storageSet('kobo_dash_scale', scaleMode);
     syncRootClasses();
-
-    var stage = document.getElementById('swipe-root');
-    var w = window.innerWidth || document.documentElement.clientWidth || 800;
-    var h = window.innerHeight || document.documentElement.clientHeight || 1000;
-
-    if (stage) {
-      if (rotateMode === '90') {
-        stage.style.width = h + 'px';
-        stage.style.height = w + 'px';
-        var tf90 = 'translate(' + w + 'px, 0px) rotate(90deg)';
-        stage.style.webkitTransform = tf90;
-        stage.style.transform = tf90;
-      } else if (rotateMode === '270') {
-        stage.style.width = h + 'px';
-        stage.style.height = w + 'px';
-        var tf270 = 'translate(0px, ' + h + 'px) rotate(-90deg)';
-        stage.style.webkitTransform = tf270;
-        stage.style.transform = tf270;
-      } else {
-        stage.style.width = '';
-        stage.style.height = '';
-        stage.style.webkitTransform = '';
-        stage.style.transform = '';
-      }
+    var sBtn = document.getElementById('scale-btn');
+    if (sBtn) {
+      sBtn.innerHTML = scaleMode === 'sm' ? 'A 精簡' : (scaleMode === 'lg' ? 'A 放大' : 'A 標準');
     }
+  }
 
-    var rBtn = document.getElementById('rotate-btn');
-    if (rBtn) {
-      if (rotateMode === '90') {
-        rBtn.innerHTML = '⟳ 橫屏R';
-        rBtn.className = 'ctrl-btn rot-on';
-      } else if (rotateMode === '270') {
-        rBtn.innerHTML = '⟲ 橫屏L';
-        rBtn.className = 'ctrl-btn rot-on';
-      } else {
-        rBtn.innerHTML = '⟳ 橫屏';
-        rBtn.className = 'ctrl-btn';
-      }
-    }
-
+  function syncLayoutOrientation(skipGridRerender) {
+    var prevLand = isLandscapeMode;
+    isLandscapeMode = computeIsLandscape();
+    syncRootClasses();
     if (!skipGridRerender && prevLand !== isLandscapeMode) {
       renderMarketFromCache();
       if (fxRatesFromHKD) renderFXGrid();
@@ -403,14 +371,24 @@
   }
 
   function initRotation() {
-    var savedRot = storageGet('kobo_dash_rotate', '0');
-    applyRotation(savedRot, true);
+    // Clear any legacy CSS-rotated state that breaks Kobo QtWebKit text rendering
+    try { window.localStorage.removeItem('kobo_dash_rotate'); } catch (e) {}
+    var stage = document.getElementById('swipe-root');
+    if (stage) {
+      stage.style.width = '';
+      stage.style.height = '';
+      stage.style.webkitTransform = '';
+      stage.style.transform = '';
+    }
 
-    var rBtn = document.getElementById('rotate-btn');
-    if (rBtn) {
-      rBtn.onclick = function () {
-        var next = rotateMode === '0' ? '90' : (rotateMode === '90' ? '270' : '0');
-        applyRotation(next, false);
+    applyScale(storageGet('kobo_dash_scale', 'md'));
+    syncLayoutOrientation(true);
+
+    var sBtn = document.getElementById('scale-btn');
+    if (sBtn) {
+      sBtn.onclick = function () {
+        var next = scaleMode === 'md' ? 'lg' : (scaleMode === 'lg' ? 'sm' : 'md');
+        applyScale(next);
       };
     }
 
@@ -418,8 +396,8 @@
     window.onresize = function () {
       if (resizeTimer) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        applyRotation(rotateMode, false);
-      }, 120);
+        syncLayoutOrientation(false);
+      }, 150);
     };
   }
 
@@ -508,18 +486,9 @@
 
       swipeRoot.addEventListener('touchend', function (e) {
         if (!touchStartX || !e.changedTouches || e.changedTouches.length !== 1) return;
-        var rawDx = e.changedTouches[0].clientX - touchStartX;
-        var rawDy = e.changedTouches[0].clientY - touchStartY;
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        var dy = e.changedTouches[0].clientY - touchStartY;
         touchStartX = 0;
-        var dx = rawDx;
-        var dy = rawDy;
-        if (rotateMode === '90') {
-          dx = rawDy;
-          dy = -rawDx;
-        } else if (rotateMode === '270') {
-          dx = -rawDy;
-          dy = rawDx;
-        }
         if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
           if (dx < 0) {
             switchPage(currentPage + 1);
