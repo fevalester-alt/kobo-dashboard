@@ -2,160 +2,116 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="refresh" content="60">
-  <title>Office Dashboard</title>
-  <style>
-    body {
-      font-family: sans-serif;
-      background-color: #ffffff;
-      color: #000000;
-      margin: 0;
-      padding: 18px;
-    }
-    .header {
-      border-bottom: 3px solid #000;
-      padding-bottom: 10px;
-      margin-bottom: 15px;
-      overflow: hidden;
-    }
-    .time { font-size: 42px; font-weight: bold; float: left; }
-    .date { font-size: 20px; float: right; margin-top: 16px; }
-    .box {
-      border: 2px solid #000;
-      padding: 12px 15px;
-      margin-bottom: 15px;
-    }
-    .title {
-      font-size: 16px;
-      font-weight: bold;
-      border-bottom: 1px solid #000;
-      padding-bottom: 5px;
-      margin-bottom: 10px;
-    }
-    .big { font-size: 32px; font-weight: bold; }
-    .row { font-size: 18px; margin: 6px 0; line-height: 1.5; }
-    .small { font-size: 14px; color: #333; margin-top: 8px; }
-  </style>
+  <meta name="description" content="Kobo E-Ink 日常資訊儀表板：香港天文台即時天氣及預報、城巴及九巴聯營實時巴士到站時間、美股即時報價。">
+  <title>Kobo Office Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23fff'%3EK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
+  <main class="page">
 
-  <div class="header">
-    <div class="time" id="clock">--:--</div>
-    <div class="date" id="date">載入中...</div>
-  </div>
+    <!-- 頂部時鐘與日期 -->
+    <header class="masthead">
+      <div class="masthead-left">
+        <h1 class="clock" id="clock">--:--</h1>
+      </div>
+      <div class="masthead-right">
+        <div class="date-line">
+          <span id="date-text">載入日期中...</span><span class="weekday-badge" id="weekday-badge">--</span>
+        </div>
+        <div class="meta-controls">
+          <span id="sync-status">同步中...</span>
+          <button type="button" class="refresh-btn" id="refresh-btn" onclick="window.location.reload();">↻ 更新</button>
+        </div>
+      </div>
+    </header>
 
-  <!-- 1. 香港天文台即時天氣 -->
-  <div class="box">
-    <div class="title">香港天氣 (天文台)</div>
-    <div class="big" id="weather-temp">載入中...</div>
-    <div class="row" id="weather-hum"></div>
-  </div>
+    <!-- 天文台生效警告（僅於有警告時顯示） -->
+    <div class="warning-banner" id="warning-banner" role="alert"></div>
 
-  <!-- 2. 巴士實時到站時間 -->
-  <div class="box">
-    <div class="title">巴士到站時間</div>
-    <div class="row" id="bus-eta">載入中...</div>
-  </div>
+    <!-- 1. 香港天文台天氣與未來三日預報 -->
+    <section class="card" aria-label="香港天氣">
+      <div class="card-header">
+        <span class="card-title">香港天氣 · 天文台</span>
+        <span class="card-sub" id="weather-station">香港天文台</span>
+      </div>
+      <div class="card-body">
+        <div class="weather-grid">
+          <div class="weather-now">
+            <div class="weather-hero">
+              <div class="weather-icon-wrap" id="weather-icon"></div>
+              <div class="weather-temp-wrap">
+                <div class="weather-temp" id="weather-temp">--°</div>
+                <div class="weather-cond" id="weather-cond">載入天氣中...</div>
+              </div>
+            </div>
+            <div class="weather-metrics">
+              <div class="metric-item">
+                <span class="metric-label">今日氣溫</span>
+                <span class="metric-val" id="weather-range">-- / --</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">相對濕度</span>
+                <span class="metric-val" id="weather-hum">--%</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">紫外線 / 降雨</span>
+                <span class="metric-val" id="weather-extra">--</span>
+              </div>
+            </div>
+          </div>
 
-  <!-- 3. 美股即時報價 -->
-  <div class="box">
-    <div class="title">美股即時報價</div>
-    <div class="row" id="stock-info">載入中...</div>
-  </div>
+          <div class="weather-forecast">
+            <div class="forecast-summary" id="forecast-summary">正在讀取天文台預報...</div>
+            <table class="forecast-table" id="forecast-table">
+              <tbody>
+                <tr><td colspan="4" class="eta-empty">載入未來預報中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <!-- 4. 航班資訊 -->
-  <div class="box">
-    <div class="title">航班資訊</div>
-    <div class="row" id="flight-info">香港機場離港/抵港：可按需要綁定指定航班編號</div>
-  </div>
+    <!-- 2. 巴士實時到站（支援城巴 + 九巴聯營合併） -->
+    <section class="card" aria-label="巴士實時到站時間">
+      <div class="card-header">
+        <span class="card-title">巴士實時到站</span>
+        <span class="card-sub">城巴 CTB · 九巴 KMB 聯營合併</span>
+      </div>
+      <div class="card-body">
+        <table class="bus-list">
+          <tbody id="bus-tbody">
+            <tr class="bus-row"><td class="eta-empty">載入巴士班次中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-  <div class="small" id="updated">最後更新：--</div>
+    <!-- 3. 美股即時報價（固定排序雙欄） -->
+    <section class="card" aria-label="美股即時報價">
+      <div class="card-header">
+        <span class="card-title">美股觀察名單</span>
+        <span class="card-sub">▲ 實心黑 = 升 ｜ ▼ 框線 = 跌</span>
+      </div>
+      <div class="card-body">
+        <table class="stock-table">
+          <tbody id="stock-tbody">
+            <tr><td colspan="2" class="eta-empty">載入報價中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-  <script>
-    function updateClock() {
-      var now = new Date();
-      var h = ('0' + now.getHours()).slice(-2);
-      var m = ('0' + now.getMinutes()).slice(-2);
-      document.getElementById('clock').innerHTML = h + ':' + m;
-      document.getElementById('date').innerHTML =
-        now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
-      document.getElementById('updated').innerHTML = '每 60 秒自動刷新 | 最後更新：' + h + ':' + m;
-    }
+    <footer class="footer">
+      <span class="footer-left">Kobo Office Dashboard · 每 60 秒自動刷新</span>
+      <span class="footer-right" id="footer-updated">最後更新：--:--</span>
+    </footer>
 
-    function getJSON(url, callback) {
-      var xhr = new XMLHttpRequest();
-      xhr.open('GET', url, true);
-      xhr.onreadystatechange = function() {
-        if (xhr.readyState === 4 && xhr.status === 200) {
-          try {
-            callback(JSON.parse(xhr.responseText));
-          } catch (e) {}
-        }
-      };
-      xhr.send();
-    }
+  </main>
 
-    // 1. 香港天文台天氣
-    getJSON('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc', function(data) {
-      if (data.temperature && data.temperature.data.length > 0) {
-        var temp = data.temperature.data[0].value;
-        var place = data.temperature.data[0].place;
-        document.getElementById('weather-temp').innerHTML = temp + '°C (' + place + ')';
-      }
-      if (data.humidity && data.humidity.data.length > 0) {
-        document.getElementById('weather-hum').innerHTML = '相對濕度：' + data.humidity.data[0].value + '%';
-      }
-    });
-
-    // 2. 4 條指定巴士到站時間
-    var busList = [
-      { label: '101 往觀塘 (軍器廠街)', route: '101', stopId: '002427' },
-      { label: '101 往堅尼地城 (金鐘)', route: '101', stopId: '001140' },
-      { label: '10 往堅尼地城 (太古廣場)', route: '10', stopId: '002489' },
-      { label: '10 往北角碼頭 (爹核士街)', route: '10', stopId: '002479' }
-    ];
-
-    document.getElementById('bus-eta').innerHTML = '';
-    for (var b = 0; b < busList.length; b++) {
-      (function(item) {
-        var rowDiv = document.createElement('div');
-        rowDiv.style.marginBottom = '6px';
-        rowDiv.innerHTML = '<b>' + item.label + '：</b>載入中...';
-        document.getElementById('bus-eta').appendChild(rowDiv);
-
-        getJSON('https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/' + item.stopId + '/' + item.route, function(data) {
-          var times = [];
-          if (data.data && data.data.length > 0) {
-            for (var i = 0; i < data.data.length; i++) {
-              if (data.data[i].eta && times.length < 3) {
-                times.push(data.data[i].eta.substring(11, 16));
-              }
-            }
-          }
-          rowDiv.innerHTML = '<b>' + item.label + '：</b>' + (times.length > 0 ? times.join('、') : '暫無班次');
-        });
-      })(busList[b]);
-    }
-
-    // 3. 多隻美股即時報價
-    var finnhubKey = 'dcp8779r01qmk0lug2t0dcp8779r01qmk0lug2tg';
-    var stockSymbols = ['AAPL', 'JPM', 'TSLA', 'V', 'SPX', 'PLTR', 'CRWD', 'QQQ'];
-
-    document.getElementById('stock-info').innerHTML = '';
-    for (var s = 0; s < stockSymbols.length; s++) {
-      (function(symbol) {
-        getJSON('https://finnhub.io/api/v1/quote?symbol=' + symbol + '&token=' + finnhubKey, function(data) {
-          if (data.c) {
-            var sign = data.dp >= 0 ? '+' : '';
-            var line = document.createElement('div');
-            line.innerHTML = '<b>' + symbol + '</b>：$' + data.c.toFixed(2) + ' (' + sign + data.dp.toFixed(2) + '%)';
-            document.getElementById('stock-info').appendChild(line);
-          }
-        });
-      })(stockSymbols[s]);
-    }
-
-    updateClock();
-  </script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
