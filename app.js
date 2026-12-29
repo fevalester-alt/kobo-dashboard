@@ -3,7 +3,7 @@
   'use strict';
 
   var FINNHUB_KEY = 'dcp8779r01qmk0lug2t0dcp8779r01qmk0lug2tg';
-  var TOTAL_PAGES = 6;
+  var TOTAL_PAGES = 7;
   var currentPage = 0;
 
   var DEFAULT_BUS_ROUTES = [
@@ -428,7 +428,7 @@
       }
     }
 
-    // Lazy load pages 4 (FX/Crypto) and 5 (Flight) when first visited
+    // Lazy load pages 4 (FX/Crypto), 5 (Flight), and clear alerts when visiting Page 7 (Social Trends)
     if (next === 3) {
       if (!fxLoaded) loadFX();
       if (!cryptoLoaded) loadCrypto();
@@ -437,6 +437,13 @@
         flightLoaded = true;
         lookupFlight(storageGet('kobo_dash_last_flight', 'CX251'));
       }
+    } else if (next === 6) {
+      setTrendsTabDot(false);
+      hideTrendAlertBanner();
+      if (trendsDataCache && trendsDataCache.alerts) {
+        markTrendAlertsSeen(trendsDataCache.alerts);
+      }
+      if (!trendsLoaded) loadSocialTrends(false);
     }
   }
 
@@ -519,8 +526,11 @@
       if (ev.keyCode === 39) switchPage(currentPage + 1);
     };
 
-    // Restore saved page
+    // Restore saved page (or deep-link #trends from push notification)
     var savedPage = parseInt(storageGet('kobo_dash_page', '0'), 10);
+    if (window.location && window.location.hash === '#trends') {
+      savedPage = 6;
+    }
     if (isNaN(savedPage) || savedPage < 0 || savedPage >= TOTAL_PAGES) savedPage = 0;
     switchPage(savedPage);
   }
@@ -2241,6 +2251,504 @@
     renderCalendarGrid();
   }
 
+  // ==================== PAGE 7: SOCIAL MEDIA TRENDS & PUSH ALERTS ====================
+  var trendsLoaded = false;
+  var trendsDataCache = null;
+  var trendsFilterCat = 'all';
+
+  function getSeenTrendIds() {
+    var list = storageGetJSON('kobo_dash_seen_trends', []);
+    return list && list.length ? list : [];
+  }
+
+  function markTrendAlertsSeen(alerts) {
+    if (!alerts || !alerts.length) return;
+    var seen = getSeenTrendIds();
+    var map = {};
+    for (var i = 0; i < seen.length; i++) map[seen[i]] = true;
+    for (var j = 0; j < alerts.length; j++) {
+      if (alerts[j] && alerts[j].id && !map[alerts[j].id]) {
+        seen.push(alerts[j].id);
+        map[alerts[j].id] = true;
+      }
+    }
+    if (seen.length > 120) seen = seen.slice(seen.length - 120);
+    storageSet('kobo_dash_seen_trends', JSON.stringify(seen));
+  }
+
+  function setTrendsTabDot(visible) {
+    var dot = document.getElementById('trends-tab-dot');
+    if (dot) {
+      dot.className = visible ? 'tab-alert-dot visible' : 'tab-alert-dot';
+    }
+  }
+
+  function hideTrendAlertBanner() {
+    var banner = document.getElementById('trend-alert-banner');
+    if (banner) banner.style.display = 'none';
+  }
+
+  function showTrendAlertBanner(alertItem, extraCount) {
+    if (!alertItem) return;
+    var banner = document.getElementById('trend-alert-banner');
+    var pill = document.getElementById('trend-alert-pill');
+    var txt = document.getElementById('trend-alert-text');
+    if (!banner || !pill || !txt) return;
+
+    pill.innerHTML = escapeHTML(alertItem.reason || '突發熱話');
+    var line = escapeHTML(alertItem.title);
+    if (alertItem.metric) line += ' · ' + escapeHTML(alertItem.metric);
+    if (extraCount && extraCount > 0) line += '（另有 ' + extraCount + ' 則急升熱話）';
+    txt.innerHTML = line;
+    banner.style.display = 'block';
+  }
+
+  function fireBrowserNotification(alertItem) {
+    if (storageGet('kobo_dash_web_notif', '0') !== '1') return;
+    if (!window.Notification || window.Notification.permission !== 'granted') return;
+    try {
+      var nTitle = '社交熱話 · ' + (alertItem.reason || '急升提醒');
+      var nBody = alertItem.title + (alertItem.summary ? ('\n' + alertItem.summary) : (alertItem.metric ? (' (' + alertItem.metric + ')') : ''));
+      var notif = new window.Notification(nTitle, { body: nBody });
+      notif.onclick = function () {
+        if (window.focus) window.focus();
+        switchPage(6);
+      };
+    } catch (e) {}
+  }
+
+  function checkAndNotifyNewTrends(alerts) {
+    if (!alerts || !alerts.length) return;
+    var seen = getSeenTrendIds();
+    var seenMap = {};
+    for (var i = 0; i < seen.length; i++) seenMap[seen[i]] = true;
+
+    var unseen = [];
+    for (var j = 0; j < alerts.length; j++) {
+      if (alerts[j] && alerts[j].id && !seenMap[alerts[j].id]) {
+        unseen.push(alerts[j]);
+      }
+    }
+    if (!unseen.length) return;
+
+    if (currentPage === 6) {
+      markTrendAlertsSeen(unseen);
+      setTrendsTabDot(false);
+      hideTrendAlertBanner();
+      return;
+    }
+
+    setTrendsTabDot(true);
+    if (storageGet('kobo_dash_inapp_alerts', '1') !== '0') {
+      showTrendAlertBanner(unseen[0], unseen.length - 1);
+    }
+    fireBrowserNotification(unseen[0]);
+  }
+
+  function renderBreakingStrip(data) {
+    var box = document.getElementById('trends-breaking-box');
+    if (!box) return;
+    var alerts = (data && data.alerts) ? data.alerts.slice(0, 3) : [];
+    if (!alerts.length) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'block';
+    var itemsHTML = '';
+    for (var i = 0; i < alerts.length; i++) {
+      var a = alerts[i];
+      var meta = (a.source ? a.source : '') + (a.metric ? (' · ' + a.metric) : '') + (a.time ? (' · ' + a.time) : '');
+      itemsHTML +=
+        '<div class="breaking-item">' +
+          '<span class="breaking-reason">' + escapeHTML(a.reason || '急升熱話') + '</span>' +
+          '<a class="breaking-headline" href="' + escapeHTML(a.url || '#trends') + '" target="_blank" rel="noopener">' + escapeHTML(a.title) + '</a>' +
+          '<div class="breaking-meta">' + escapeHTML(meta) + '</div>' +
+        '</div>';
+    }
+    box.innerHTML =
+      '<div class="trends-breaking-head">' +
+        '<span class="trends-breaking-title">● 最新突發及急升話題（已納入推送規則）</span>' +
+        '<span class="trends-breaking-time">更新：' + escapeHTML((data && data.updatedLabel) || '--') + '</span>' +
+      '</div>' +
+      '<div class="breaking-strip-items">' + itemsHTML + '</div>';
+  }
+
+  function renderTrendRows(items, mode) {
+    if (!items || !items.length) {
+      return '<div class="eta-empty">暫時未有資料</div>';
+    }
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var rankNum = it.rank || (i + 1);
+      var rankCls = rankNum <= 3 ? 'trend-rank top' : 'trend-rank';
+      var badgeCls = mode === 'hk' ? 'trend-badge hk-b' : (mode === 'finance' ? 'trend-badge fin-b' : 'trend-badge');
+      var surgeHTML = it.surging ? '<span class="trend-surge-pill">急升</span>' : '';
+
+      if (mode === 'finance') {
+        var sym = it.ticker || '';
+        html +=
+          '<div class="trend-row">' +
+            '<div class="trend-rank-cell"><span class="' + rankCls + '">' + rankNum + '</span></div>' +
+            '<div class="trend-logo-cell"><span class="ticker-logo">' + getStockLogoSVG(sym) + '</span></div>' +
+            '<div class="trend-main-cell">' +
+              '<a class="trend-title-link" href="' + escapeHTML(it.url || '#') + '" target="_blank" rel="noopener">' + escapeHTML(sym + (it.name ? (' · ' + it.name) : '')) + '</a>' +
+              surgeHTML +
+              (it.summary ? '<div class="trend-summary">' + escapeHTML(it.summary) + '</div>' : '') +
+              '<div class="trend-meta-line"><span class="' + badgeCls + '">' + escapeHTML(it.badge || 'Reddit') + '</span>' + escapeHTML(it.metric || '') + '</div>' +
+            '</div>' +
+            '<div class="trend-right-cell">' +
+              '<button type="button" class="trend-quote-btn" data-lookup-ticker="' + escapeHTML(sym) + '">查報價 ▸</button>' +
+            '</div>' +
+          '</div>';
+      } else {
+        var metaText = (it.metric || '') + (it.timestamp ? (' · ' + it.timestamp) : '');
+        html +=
+          '<div class="trend-row">' +
+            '<div class="trend-rank-cell"><span class="' + rankCls + '">' + (mode === 'alerts' ? '!' : rankNum) + '</span></div>' +
+            '<div class="trend-main-cell">' +
+              '<a class="trend-title-link" href="' + escapeHTML(it.url || '#') + '" target="_blank" rel="noopener">' + escapeHTML(it.title) + '</a>' +
+              (mode === 'alerts' && it.reason ? '<span class="trend-surge-pill">' + escapeHTML(it.reason) + '</span>' : surgeHTML) +
+              (it.summary ? '<div class="trend-summary">' + escapeHTML(it.summary) + '</div>' : '') +
+              '<div class="trend-meta-line"><span class="' + badgeCls + '">' + escapeHTML(it.badge || it.source || '') + '</span>' + escapeHTML(metaText) + '</div>' +
+            '</div>' +
+          '</div>';
+      }
+    }
+    return html;
+  }
+
+  function renderSocialTrendsUI(data) {
+    if (!data) return;
+    trendsDataCache = data;
+    var sub = document.getElementById('trends-updated-sub');
+    if (sub && data.updatedLabel) {
+      sub.innerHTML = '最後抓取：' + escapeHTML(data.updatedLabel);
+    }
+
+    renderBreakingStrip(data);
+
+    var cats = data.categories || {};
+    var hkEl = document.getElementById('trends-hk-list');
+    var finEl = document.getElementById('trends-finance-list');
+    var globEl = document.getElementById('trends-global-list');
+    var altEl = document.getElementById('trends-alerts-list');
+
+    if (hkEl) hkEl.innerHTML = renderTrendRows(cats.hk || [], 'hk');
+    if (finEl) {
+      finEl.innerHTML = renderTrendRows(cats.finance || [], 'finance');
+      // Wire 1-tap stock lookup buttons to Page 3
+      var qBtns = finEl.getElementsByTagName('button');
+      for (var b = 0; b < qBtns.length; b++) {
+        (function (btn) {
+          var tkr = btn.getAttribute('data-lookup-ticker');
+          if (tkr) {
+            btn.onclick = function () {
+              switchPage(2);
+              lookupStock(tkr);
+            };
+          }
+        })(qBtns[b]);
+      }
+    }
+    if (globEl) globEl.innerHTML = renderTrendRows(cats.global || [], 'global');
+    if (altEl) altEl.innerHTML = renderTrendRows(data.alerts || [], 'alerts');
+
+    applyTrendsFilter(trendsFilterCat);
+  }
+
+  function applyTrendsFilter(cat) {
+    trendsFilterCat = cat || 'all';
+    var board = document.getElementById('trends-board');
+    var colHK = document.getElementById('trend-col-hk');
+    var colFin = document.getElementById('trend-col-finance');
+    var colGlob = document.getElementById('trend-col-global');
+    var colAlt = document.getElementById('trend-col-alerts');
+    if (!board) return;
+
+    if (trendsFilterCat === 'all') {
+      board.className = 'trends-board';
+      colHK.style.display = '';
+      colFin.style.display = '';
+      colGlob.style.display = '';
+      colAlt.style.display = 'none';
+    } else {
+      board.className = 'trends-board filtered';
+      colHK.style.display = trendsFilterCat === 'hk' ? 'block' : 'none';
+      colFin.style.display = trendsFilterCat === 'finance' ? 'block' : 'none';
+      colGlob.style.display = trendsFilterCat === 'global' ? 'block' : 'none';
+      colAlt.style.display = trendsFilterCat === 'alerts' ? 'block' : 'none';
+    }
+
+    var pills = document.getElementById('trends-filter-bar').getElementsByTagName('button');
+    for (var i = 0; i < pills.length; i++) {
+      pills[i].className = pills[i].getAttribute('data-cat') === trendsFilterCat ? 'q-pill active-pill' : 'q-pill';
+    }
+  }
+
+  function boostLiveBlueskyTrends() {
+    getJSON('https://public.api.bsky.app/xrpc/app.bsky.unspecced.getTrends?limit=6', function (resp) {
+      if (!resp || !resp.trends || !resp.trends.length || !trendsDataCache) return;
+      var liveBsky = [];
+      for (var i = 0; i < resp.trends.length; i++) {
+        var t = resp.trends[i];
+        var title = t.displayName || t.topic || '';
+        if (!title) continue;
+        var link = t.link || '';
+        var fullUrl = link.indexOf('/') === 0 ? ('https://bsky.app' + link) : (link || 'https://bsky.app');
+        var posts = parseInt(t.postCount || 0, 10);
+        liveBsky.push({
+          id: 'bsky:' + (t.topic || i),
+          cat: 'global',
+          source: 'Bluesky · 實時',
+          badge: 'Bluesky 即時',
+          rank: i + 1,
+          title: title,
+          summary: '',
+          metric: posts > 0 ? (formatNumber(posts, 0) + ' 帖文') : '熱議中',
+          score: posts,
+          surging: t.status === 'hot' || t.status === 'saturating' || i < 2,
+          url: fullUrl
+        });
+      }
+      if (!liveBsky.length) return;
+      var existingGlobal = (trendsDataCache.categories && trendsDataCache.categories.global) ? trendsDataCache.categories.global : [];
+      var hnOnly = [];
+      for (var j = 0; j < existingGlobal.length; j++) {
+        if (existingGlobal[j].id && existingGlobal[j].id.indexOf('hn:') === 0) {
+          hnOnly.push(existingGlobal[j]);
+        }
+      }
+      trendsDataCache.categories.global = liveBsky.concat(hnOnly);
+      var globEl = document.getElementById('trends-global-list');
+      if (globEl) globEl.innerHTML = renderTrendRows(trendsDataCache.categories.global, 'global');
+    });
+  }
+
+  function loadSocialTrends(isManual) {
+    var url = 'data/trends.json?t=' + (new Date().getTime());
+    getJSON(url, function (data) {
+      trendsLoaded = true;
+      renderSocialTrendsUI(data);
+      checkAndNotifyNewTrends(data.alerts || []);
+      if (isManual) boostLiveBlueskyTrends();
+    }, function () {
+      var sub = document.getElementById('trends-updated-sub');
+      if (sub && !trendsDataCache) sub.innerHTML = '暫時未能讀取熱話資料';
+    });
+  }
+
+  function syncPushSettingsUI() {
+    var inAppBtn = document.getElementById('inapp-alert-toggle');
+    var inAppOn = storageGet('kobo_dash_inapp_alerts', '1') !== '0';
+    if (inAppBtn) {
+      inAppBtn.className = inAppOn ? 'action-btn primary' : 'ctrl-btn push-mid-btn';
+      inAppBtn.innerHTML = inAppOn ? '頁內突發橫幅：已開啟' : '頁內突發橫幅：已關閉';
+    }
+
+    var webBtn = document.getElementById('web-notif-toggle');
+    if (webBtn) {
+      if (!window.Notification) {
+        webBtn.innerHTML = '此裝置不支援系統推送（用頁內橫幅）';
+        webBtn.className = 'ctrl-btn push-mid-btn';
+      } else if (window.Notification.permission === 'granted' && storageGet('kobo_dash_web_notif', '0') === '1') {
+        webBtn.innerHTML = '瀏覽器系統通知：已啟用';
+        webBtn.className = 'action-btn primary';
+      } else if (window.Notification.permission === 'denied') {
+        webBtn.innerHTML = '瀏覽器通知已被封鎖';
+        webBtn.className = 'ctrl-btn push-mid-btn';
+      } else {
+        webBtn.innerHTML = '啟用瀏覽器系統通知 (iPad/桌面)';
+        webBtn.className = 'ctrl-btn push-mid-btn';
+      }
+    }
+
+    var topicInput = document.getElementById('ntfy-topic-input');
+    if (topicInput && !topicInput.value) {
+      topicInput.value = storageGet('kobo_dash_ntfy_topic', '');
+    }
+  }
+
+  function setPushStatus(msg, isErr) {
+    var el = document.getElementById('ntfy-status-msg');
+    if (!el) return;
+    el.className = isErr ? 'push-status-msg err' : 'push-status-msg';
+    el.innerHTML = escapeHTML(msg);
+  }
+
+  function sendTestNtfyPush() {
+    var input = document.getElementById('ntfy-topic-input');
+    var topic = (input ? input.value : '').replace(/[^A-Za-z0-9_-]/g, '');
+    if (!topic) {
+      setPushStatus('請先輸入或點擊「隨機頻道」生成私密 ntfy 頻道名。', true);
+      return;
+    }
+    input.value = topic;
+    storageSet('kobo_dash_ntfy_topic', topic);
+    setPushStatus('正在發送實時測試推送至 ntfy.sh/' + topic + ' ...', false);
+
+    var topAlert = (trendsDataCache && trendsDataCache.alerts && trendsDataCache.alerts[0])
+      ? trendsDataCache.alerts[0]
+      : { reason: '測試通知', title: 'Kobo Dashboard 社交熱話推送已成功連接！', metric: '' };
+    var bodyText = '[' + (topAlert.reason || '熱話推送') + '] ' + topAlert.title + (topAlert.metric ? (' (' + topAlert.metric + ')') : '');
+
+    var payload = JSON.stringify({
+      topic: topic,
+      title: '實時社交熱話測試推送 · Kobo Dashboard',
+      message: bodyText,
+      tags: ['fire', 'loudspeaker'],
+      click: 'https://fevalester-alt.github.io/kobo-dashboard/#trends'
+    });
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', 'https://ntfy.sh', true);
+    xhr.timeout = 10000;
+    try {
+      xhr.setRequestHeader('Content-Type', 'application/json; charset=utf-8');
+    } catch (e) {}
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          setPushStatus('✓ 已成功發送測試推送至 ntfy.sh/' + topic + '！請喺 iPad / iPhone 嘅 ntfy App 訂閱此頻道即可接收。', false);
+        } else {
+          setPushStatus('推送失敗（HTTP ' + xhr.status + '），請檢查網絡或稍後再試。', true);
+        }
+      }
+    };
+    xhr.onerror = function () {
+      setPushStatus('未能連接 ntfy.sh，請檢查網絡連線。', true);
+    };
+    xhr.send(payload);
+  }
+
+  function initSocialTrendsPage() {
+    var openBtn = document.getElementById('trend-alert-open');
+    if (openBtn) {
+      openBtn.onclick = function () {
+        hideTrendAlertBanner();
+        switchPage(6);
+      };
+    }
+
+    var closeBtn = document.getElementById('trend-alert-close');
+    if (closeBtn) {
+      closeBtn.onclick = function () {
+        hideTrendAlertBanner();
+        if (trendsDataCache && trendsDataCache.alerts) {
+          markTrendAlertsSeen(trendsDataCache.alerts);
+        }
+        setTrendsTabDot(false);
+      };
+    }
+
+    var toggleDrawerBtn = document.getElementById('push-settings-toggle');
+    if (toggleDrawerBtn) {
+      toggleDrawerBtn.onclick = function () {
+        var drawer = document.getElementById('push-settings-drawer');
+        var isOpen = drawer.style.display === 'block';
+        drawer.style.display = isOpen ? 'none' : 'block';
+        if (!isOpen) syncPushSettingsUI();
+      };
+    }
+
+    var refreshBtn = document.getElementById('trends-refresh-btn');
+    if (refreshBtn) {
+      refreshBtn.onclick = function () {
+        var sub = document.getElementById('trends-updated-sub');
+        if (sub) sub.innerHTML = '正在刷新實時熱話...';
+        loadSocialTrends(true);
+      };
+    }
+
+    var inAppBtn = document.getElementById('inapp-alert-toggle');
+    if (inAppBtn) {
+      inAppBtn.onclick = function () {
+        var cur = storageGet('kobo_dash_inapp_alerts', '1') !== '0';
+        storageSet('kobo_dash_inapp_alerts', cur ? '0' : '1');
+        if (cur) hideTrendAlertBanner();
+        syncPushSettingsUI();
+      };
+    }
+
+    var webBtn = document.getElementById('web-notif-toggle');
+    if (webBtn) {
+      webBtn.onclick = function () {
+        if (!window.Notification) {
+          setPushStatus('此裝置（如 Kobo 瀏覽器）不支援系統推送，已自動使用頁內突發橫幅。', false);
+          return;
+        }
+        if (window.Notification.permission === 'granted') {
+          var nextOn = storageGet('kobo_dash_web_notif', '0') !== '1';
+          storageSet('kobo_dash_web_notif', nextOn ? '1' : '0');
+          syncPushSettingsUI();
+          setPushStatus(nextOn ? '✓ 已啟用瀏覽器系統通知。' : '已暫停瀏覽器系統通知。', false);
+          return;
+        }
+        try {
+          window.Notification.requestPermission(function (perm) {
+            if (perm === 'granted') {
+              storageSet('kobo_dash_web_notif', '1');
+              setPushStatus('✓ 已獲得系統通知權限！有新急升熱話時會即時提醒。', false);
+            } else {
+              storageSet('kobo_dash_web_notif', '0');
+              setPushStatus('未獲得瀏覽器通知權限，仍可正常使用頁內橫幅及 ntfy 手機推送。', true);
+            }
+            syncPushSettingsUI();
+          });
+        } catch (e) {}
+      };
+    }
+
+    var previewBtn = document.getElementById('preview-banner-btn');
+    if (previewBtn) {
+      previewBtn.onclick = function () {
+        var sample = (trendsDataCache && trendsDataCache.alerts && trendsDataCache.alerts[0])
+          ? trendsDataCache.alerts[0]
+          : { reason: '香港熱搜 Top 1', title: '實時社交熱話推送橫幅預覽', metric: '剛剛' };
+        showTrendAlertBanner(sample, 2);
+        setPushStatus('✓ 已喺頁面頂部顯示突發熱話橫幅預覽！', false);
+      };
+    }
+
+    var genBtn = document.getElementById('ntfy-gen-btn');
+    if (genBtn) {
+      genBtn.onclick = function () {
+        var rand = Math.floor(100000 + Math.random() * 900000);
+        var topic = 'hk-kobo-trends-' + rand;
+        document.getElementById('ntfy-topic-input').value = topic;
+        storageSet('kobo_dash_ntfy_topic', topic);
+        setPushStatus('已生成私密頻道：' + topic + '（記得同時加入 ntfy App 同 GitHub Secret NTFY_TOPIC）', false);
+      };
+    }
+
+    var saveBtn = document.getElementById('ntfy-save-btn');
+    if (saveBtn) {
+      saveBtn.onclick = function () {
+        var input = document.getElementById('ntfy-topic-input');
+        var topic = (input.value || '').replace(/[^A-Za-z0-9_-]/g, '');
+        input.value = topic;
+        storageSet('kobo_dash_ntfy_topic', topic);
+        setPushStatus(topic ? ('✓ 已儲存頻道：' + topic) : '已清除本機 ntfy 頻道設定。', false);
+      };
+    }
+
+    var testBtn = document.getElementById('ntfy-test-btn');
+    if (testBtn) {
+      testBtn.onclick = sendTestNtfyPush;
+    }
+
+    var fPills = document.getElementById('trends-filter-bar').getElementsByTagName('button');
+    for (var p = 0; p < fPills.length; p++) {
+      (function (btn) {
+        btn.onclick = function () {
+          applyTrendsFilter(btn.getAttribute('data-cat'));
+        };
+      })(fPills[p]);
+    }
+
+    syncPushSettingsUI();
+  }
+
   // ==================== SILENT BACKGROUND AUTO-REFRESH ====================
   function refreshAllSilent() {
     updateClock();
@@ -2259,6 +2767,7 @@
       loadWeather();
       loadBuses();
       loadMarkets();
+      loadSocialTrends(currentPage === 6);
       if (fxLoaded || currentPage === 3) loadFX();
       if (cryptoLoaded || currentPage === 3) loadCrypto();
       if (flightLoaded && currentPage === 4) {
@@ -2267,11 +2776,12 @@
       setTimeout(updateClock, 400);
     };
 
-    // Clock every 15s, live quotes/buses every 60s, weather every 5m, FX every 10m
+    // Clock every 15s, live quotes/buses every 60s, weather every 5m, FX & trends every 10m
     setInterval(updateClock, 15000);
     setInterval(refreshAllSilent, 60000);
     setInterval(loadWeather, 300000);
     setInterval(function () { if (fxLoaded) loadFX(); }, 600000);
+    setInterval(function () { loadSocialTrends(false); }, 600000);
   }
 
   function initFXCalculator() {
@@ -2290,6 +2800,8 @@
   initFXCalculator();
   initFlightPage();
   initPerpetualCalendar();
+  initSocialTrendsPage();
   initNavigation();
+  loadSocialTrends(false);
   initAutoRefresh();
 })();

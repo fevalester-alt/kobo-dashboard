@@ -6,11 +6,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="HK Dashboard">
-  <meta name="description" content="Kobo / iPad 多頁日常資訊儀表板：香港天文台天氣、城巴九巴實時到站及路線查詢、美股即時報價及搜尋、港幣匯率與加密貨幣、飛常準風格航班動態。">
+  <meta name="description" content="Kobo / iPad 多頁日常資訊儀表板：香港天氣、城巴九巴實時到站、美股即時報價、外匯加密、航班動態、中國萬年曆及實時社交熱話推送。">
   <title>HK Daily Dashboard · Kobo &amp; iPad</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e3a5f'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='17' font-weight='bold' fill='%23f4f1ea'%3EK%3C/text%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231e3a5f'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-family='Georgia,serif' font-size='92' font-weight='bold' fill='%23f4f1ea'%3EK%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
   <main class="page" id="swipe-root">
@@ -53,6 +53,7 @@
           <button type="button" class="nav-tab" data-page="3">外匯加密</button>
           <button type="button" class="nav-tab" data-page="4">航班動態</button>
           <button type="button" class="nav-tab" data-page="5">萬年曆</button>
+          <button type="button" class="nav-tab" data-page="6">社交熱話<span class="tab-alert-dot" id="trends-tab-dot"></span></button>
         </div>
         <button type="button" class="nav-arrow" id="nav-next" aria-label="下一頁">›</button>
       </div>
@@ -60,6 +61,20 @@
 
     <!-- 天文台生效警告橫幅（有警告時顯示） -->
     <div class="warning-banner" id="warning-banner" role="alert"></div>
+
+    <!-- 社交熱話即時推送通知橫幅（有新上榜 Top 3 / 急升熱話時顯示） -->
+    <div class="trend-alert-banner" id="trend-alert-banner" role="status" style="display:none;">
+      <div class="trend-alert-inner">
+        <div class="trend-alert-left">
+          <span class="trend-alert-pill" id="trend-alert-pill">突發熱話</span>
+          <span class="trend-alert-text" id="trend-alert-text"></span>
+        </div>
+        <div class="trend-alert-actions">
+          <button type="button" class="trend-alert-btn primary" id="trend-alert-open">查看 ▸</button>
+          <button type="button" class="trend-alert-btn" id="trend-alert-close" aria-label="關閉通知">✕</button>
+        </div>
+      </div>
+    </div>
 
     <!-- ==================== PAGE 1: 總覽（天氣 ＋ 巴士） ==================== -->
     <div class="page-panel active" id="panel-0" data-page-index="0">
@@ -362,6 +377,110 @@
       </section>
     </div>
 
+    <!-- ==================== PAGE 7: 社交熱話與推送通知 ==================== -->
+    <div class="page-panel" id="panel-6" data-page-index="6">
+      <section class="section-block" aria-label="實時社交媒體熱話">
+        <div class="section-bar">
+          <span class="section-heading"><span class="section-accent-bar social-accent"></span>實時社交熱話</span>
+          <span class="section-sub">
+            <span id="trends-updated-sub">每 30 分鐘自動偵測急升話題</span>
+            <button type="button" class="ctrl-btn inline-mini-btn" id="push-settings-toggle">🔔 推送設定</button>
+            <button type="button" class="ctrl-btn inline-mini-btn" id="trends-refresh-btn">↻ 刷新</button>
+          </span>
+        </div>
+
+        <!-- 雙軌推送通知設定抽屜（頁內橫幅 ＋ iPad/iPhone 鎖屏 ntfy / Telegram） -->
+        <div class="tool-panel push-drawer" id="push-settings-drawer" style="display:none;">
+          <div class="push-drawer-head">
+            <span class="push-drawer-title">雙軌 Push Notification 設定</span>
+            <span class="push-drawer-sub">新衝上榜 Top 3 或討論度急升時自動提醒</span>
+          </div>
+
+          <div class="push-toggle-row">
+            <button type="button" class="action-btn primary" id="inapp-alert-toggle">頁內突發橫幅：已開啟</button>
+            <button type="button" class="ctrl-btn push-mid-btn" id="web-notif-toggle">瀏覽器系統通知：未啟用</button>
+            <button type="button" class="ctrl-btn push-mid-btn" id="preview-banner-btn">預覽頁內通知</button>
+          </div>
+
+          <div class="push-divider"></div>
+
+          <div class="api-drawer-desc">
+            <b>iPad / iPhone 鎖屏真推送（免費 ntfy.sh）</b>：填入你嘅私密頻道名稱，即可由 Dashboard 一鍵測試推送；同時喺 GitHub Repo Settings → Secrets 加入同名 <code>NTFY_TOPIC</code>（或 Telegram <code>TELEGRAM_BOT_TOKEN</code>＋<code>TELEGRAM_CHAT_ID</code>），即使關閉網頁都會每 30 分鐘自動推去鎖屏：
+          </div>
+          <div class="search-form push-ntfy-form">
+            <input type="text" class="search-input" id="ntfy-topic-input" placeholder="私密 ntfy 頻道名（例如 hk-trends-8829）" autocomplete="off">
+            <button type="button" class="ctrl-btn push-mid-btn" id="ntfy-gen-btn">隨機頻道</button>
+            <button type="button" class="action-btn primary" id="ntfy-save-btn">儲存</button>
+            <button type="button" class="action-btn social-btn" id="ntfy-test-btn">發送測試到手機</button>
+          </div>
+          <div class="push-status-msg" id="ntfy-status-msg"></div>
+        </div>
+
+        <!-- 分類篩選列 -->
+        <div class="trends-filter-bar" id="trends-filter-bar">
+          <button type="button" class="q-pill active-pill" data-cat="all">全部熱話</button>
+          <button type="button" class="q-pill" data-cat="hk">香港本地</button>
+          <button type="button" class="q-pill" data-cat="finance">美股熱議</button>
+          <button type="button" class="q-pill" data-cat="global">國際科技</button>
+          <button type="button" class="q-pill" data-cat="alerts">推送紀錄</button>
+        </div>
+
+        <!-- 最新突發急升摘要條 -->
+        <div class="trends-breaking-box" id="trends-breaking-box"></div>
+
+        <!-- 三大實時社交板塊 -->
+        <div class="trends-board" id="trends-board">
+          <div class="trend-col" id="trend-col-hk">
+            <div class="trend-card">
+              <div class="trend-card-head hk-head">
+                <span class="trend-card-title">香港本地熱話</span>
+                <span class="trend-card-src">Google 熱搜 · RTHK</span>
+              </div>
+              <div class="trend-list" id="trends-hk-list">
+                <div class="eta-empty">載入香港實時熱話中...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="trend-col" id="trend-col-finance">
+            <div class="trend-card">
+              <div class="trend-card-head fin-head">
+                <span class="trend-card-title">美股社交熱議</span>
+                <span class="trend-card-src">Reddit WSB / Stocks</span>
+              </div>
+              <div class="trend-list" id="trends-finance-list">
+                <div class="eta-empty">載入美股社交熱度中...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="trend-col" id="trend-col-global">
+            <div class="trend-card">
+              <div class="trend-card-head glob-head">
+                <span class="trend-card-title">國際 · 科技熱話</span>
+                <span class="trend-card-src">Bluesky · Hacker News</span>
+              </div>
+              <div class="trend-list" id="trends-global-list">
+                <div class="eta-empty">載入國際社交熱話中...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="trend-col trend-col-alerts" id="trend-col-alerts" style="display:none;">
+            <div class="trend-card">
+              <div class="trend-card-head alert-head">
+                <span class="trend-card-title">近期突發推送紀錄</span>
+                <span class="trend-card-src">新上榜 Top 3 · 討論急升</span>
+              </div>
+              <div class="trend-list" id="trends-alerts-list">
+                <div class="eta-empty">暫無推送紀錄</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <!-- 頁碼圓點指示與頁尾 -->
     <div class="page-dots-bar" id="page-dots-bar">
       <span class="p-dot active" data-page="0"></span>
@@ -370,6 +489,7 @@
       <span class="p-dot" data-page="3"></span>
       <span class="p-dot" data-page="4"></span>
       <span class="p-dot" data-page="5"></span>
+      <span class="p-dot" data-page="6"></span>
       <span class="swipe-hint">← 左右滑動或點選上方頁籤切換頁面 →</span>
     </div>
 
@@ -380,7 +500,7 @@
 
   </main>
 
-  <script src="lunar.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="lunar.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
