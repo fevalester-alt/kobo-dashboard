@@ -3,7 +3,7 @@
   'use strict';
 
   var FINNHUB_KEY = 'dcp8779r01qmk0lug2t0dcp8779r01qmk0lug2tg';
-  var TOTAL_PAGES = 5;
+  var TOTAL_PAGES = 6;
   var currentPage = 0;
 
   var DEFAULT_BUS_ROUTES = [
@@ -428,11 +428,11 @@
       }
     }
 
-    // Lazy load pages 3 and 4 when first visited
-    if (next === 2) {
+    // Lazy load pages 4 (FX/Crypto) and 5 (Flight) when first visited
+    if (next === 3) {
       if (!fxLoaded) loadFX();
       if (!cryptoLoaded) loadCrypto();
-    } else if (next === 3) {
+    } else if (next === 4) {
       if (!flightLoaded) {
         flightLoaded = true;
         lookupFlight(storageGet('kobo_dash_last_flight', 'CX251'));
@@ -467,6 +467,17 @@
     document.getElementById('nav-next').onclick = function () {
       switchPage(currentPage + 1);
     };
+
+    var stockSearchShortcut = document.getElementById('goto-stock-search-btn');
+    if (stockSearchShortcut) {
+      stockSearchShortcut.onclick = function () {
+        switchPage(2);
+        var inp = document.getElementById('stock-search-input');
+        if (inp && inp.focus) {
+          try { inp.focus(); } catch (e) {}
+        }
+      };
+    }
 
     // Touch swipe for iPad / mobile
     var touchStartX = 0;
@@ -952,7 +963,7 @@
       '</svg>';
   }
 
-  // ==================== PAGE 1: US MARKETS (DEFAULT + PINNED) ====================
+  // ==================== PAGE 2: US MARKETS (DEFAULT + PINNED) ====================
   function getAllEquityStocks() {
     var all = [];
     for (var i = 0; i < DEFAULT_EQUITY_STOCKS.length; i++) all.push(DEFAULT_EQUITY_STOCKS[i]);
@@ -992,7 +1003,7 @@
     }
     document.getElementById('index-strip').innerHTML = idxHTML;
 
-    var cols = isLandscapeMode ? 2 : 3;
+    var cols = 3;
     var eqHTML = '';
     for (var r = 0; r < equities.length; r += cols) {
       eqHTML += '<tr>';
@@ -1101,7 +1112,7 @@
     }
   }
 
-  // ==================== PAGE 2: AD-HOC STOCK SEARCH & PINNING ====================
+  // ==================== PAGE 3: AD-HOC STOCK SEARCH & PINNING ====================
   function renderPinnedStocksBar() {
     var bar = document.getElementById('pinned-stocks-bar');
     var list = getPinnedStocks();
@@ -1109,7 +1120,7 @@
       bar.innerHTML = '';
       return;
     }
-    var html = '已釘選到首頁：';
+    var html = '已釘選到美股頁：';
     for (var i = 0; i < list.length; i++) {
       html += '<span class="pinned-chip">' + escapeHTML(list[i].sym) +
         '<span class="pinned-x" data-unpin-stock="' + escapeHTML(list[i].sym) + '">×</span></span>';
@@ -1181,7 +1192,7 @@
       '</div>' +
       '<div>' +
         '<button type="button" class="action-btn ' + (pinned ? 'unpin-btn' : 'primary pin-btn') + '" id="stock-pin-action">' +
-          (pinned ? '✓ 已釘選於首頁（點擊移除）' : '＋ 釘選到首頁美股名單') +
+          (pinned ? '✓ 已釘選於美股頁（點擊移除）' : '＋ 釘選到美股頁名單') +
         '</button>' +
       '</div>';
 
@@ -1310,7 +1321,7 @@
         '</div>' +
         '<div>' +
           '<button type="button" class="action-btn ' + (pinned ? 'unpin-btn' : 'primary pin-btn') + '" id="bus-pin-action">' +
-            (pinned ? '✓ 已釘選於首頁（點擊移除）' : '＋ 釘選此站到首頁巴士看板') +
+            (pinned ? '✓ 已釘選於總覽頁（點擊移除）' : '＋ 釘選此站到總覽頁巴士看板') +
           '</button>' +
         '</div>';
 
@@ -2218,11 +2229,11 @@
       renderCalendarGrid();
     };
 
-    // Click masthead lunar summary to jump directly to Page 5
+    // Click masthead lunar summary to jump directly to Page 6 (萬年曆)
     var mastLunarBtn = document.getElementById('masthead-lunar-btn');
     if (mastLunarBtn) {
       mastLunarBtn.onclick = function () {
-        switchPage(4);
+        switchPage(5);
       };
     }
 
@@ -2235,9 +2246,9 @@
     updateClock();
     loadBuses();
     loadMarkets();
-    if (currentPage === 2 || cryptoLoaded) loadCrypto();
-    if (currentPage === 2 && !fxLoaded) loadFX();
-    if (currentPage === 3 && storageGet('kobo_dash_airlabs_key', '')) {
+    if (currentPage === 3 || cryptoLoaded) loadCrypto();
+    if (currentPage === 3 && !fxLoaded) loadFX();
+    if (currentPage === 4 && storageGet('kobo_dash_airlabs_key', '')) {
       lookupFlight(document.getElementById('flight-search-input').value);
     }
   }
@@ -2248,9 +2259,9 @@
       loadWeather();
       loadBuses();
       loadMarkets();
-      if (fxLoaded || currentPage === 2) loadFX();
-      if (cryptoLoaded || currentPage === 2) loadCrypto();
-      if (flightLoaded && currentPage === 3) {
+      if (fxLoaded || currentPage === 3) loadFX();
+      if (cryptoLoaded || currentPage === 3) loadCrypto();
+      if (flightLoaded && currentPage === 4) {
         lookupFlight(document.getElementById('flight-search-input').value);
       }
       setTimeout(updateClock, 400);

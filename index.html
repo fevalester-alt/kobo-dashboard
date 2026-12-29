@@ -10,7 +10,7 @@
   <title>HK Daily Dashboard · Kobo &amp; iPad</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e3a5f'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='17' font-weight='bold' fill='%23f4f1ea'%3EK%3C/text%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231e3a5f'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-family='Georgia,serif' font-size='92' font-weight='bold' fill='%23f4f1ea'%3EK%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <main class="page" id="swipe-root">
@@ -42,16 +42,17 @@
       </div>
     </header>
 
-    <!-- 多頁切換導覽列（支援點擊＋iPad 左右滑動） -->
+    <!-- 多頁切換導覽列（支援點擊＋左右滑動） -->
     <nav class="page-nav" aria-label="儀表板頁面切換">
       <div class="page-nav-inner">
         <button type="button" class="nav-arrow" id="nav-prev" aria-label="上一頁">‹</button>
         <div class="nav-tabs" id="nav-tabs">
           <button type="button" class="nav-tab active" data-page="0">總覽</button>
-          <button type="button" class="nav-tab" data-page="1">即時查詢</button>
-          <button type="button" class="nav-tab" data-page="2">外匯加密</button>
-          <button type="button" class="nav-tab" data-page="3">航班動態</button>
-          <button type="button" class="nav-tab" data-page="4">萬年曆</button>
+          <button type="button" class="nav-tab" data-page="1">美股</button>
+          <button type="button" class="nav-tab" data-page="2">即時查詢</button>
+          <button type="button" class="nav-tab" data-page="3">外匯加密</button>
+          <button type="button" class="nav-tab" data-page="4">航班動態</button>
+          <button type="button" class="nav-tab" data-page="5">萬年曆</button>
         </div>
         <button type="button" class="nav-arrow" id="nav-next" aria-label="下一頁">›</button>
       </div>
@@ -60,10 +61,10 @@
     <!-- 天文台生效警告橫幅（有警告時顯示） -->
     <div class="warning-banner" id="warning-banner" role="alert"></div>
 
-    <!-- ==================== PAGE 1: 總覽 ==================== -->
+    <!-- ==================== PAGE 1: 總覽（天氣 ＋ 巴士） ==================== -->
     <div class="page-panel active" id="panel-0" data-page-index="0">
-      <div class="land-split">
-        <div class="land-col-left">
+      <div class="land-split overview-split">
+        <div class="land-col-left overview-left">
           <!-- 1. 香港天氣與三日預報 -->
           <section class="section-block" aria-label="香港天氣">
             <div class="section-bar">
@@ -103,7 +104,9 @@
               </div>
             </div>
           </section>
+        </div>
 
+        <div class="land-col-right overview-right">
           <!-- 2. 巴士實時到站看板 -->
           <section class="section-block" aria-label="巴士實時到站時間">
             <div class="section-bar">
@@ -119,32 +122,35 @@
             </div>
           </section>
         </div>
-
-        <div class="land-col-right">
-          <!-- 3. 美股市場：指數橫幅 + 個股卡片格網 -->
-          <section class="section-block" aria-label="美股市場報價">
-            <div class="section-bar">
-              <span class="section-heading"><span class="section-accent-bar market"></span>美股市場</span>
-              <span class="section-sub">指數 ETF 及核心觀察名單</span>
-            </div>
-            <div class="index-strip" id="index-strip"></div>
-            <table class="equity-grid">
-              <tbody id="equity-tbody"></tbody>
-            </table>
-          </section>
-        </div>
       </div>
     </div>
 
-    <!-- ==================== PAGE 2: 即時查詢（美股 ＋ 香港巴士） ==================== -->
+    <!-- ==================== PAGE 2: 美股市場專頁 ==================== -->
     <div class="page-panel" id="panel-1" data-page-index="1">
+      <section class="section-block" aria-label="美股市場報價">
+        <div class="section-bar">
+          <span class="section-heading"><span class="section-accent-bar market"></span>美股市場</span>
+          <span class="section-sub">
+            指數 ETF 及核心觀察名單
+            <button type="button" class="ctrl-btn inline-mini-btn" id="goto-stock-search-btn">＋ 查詢／釘選</button>
+          </span>
+        </div>
+        <div class="index-strip" id="index-strip"></div>
+        <table class="equity-grid">
+          <tbody id="equity-tbody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- ==================== PAGE 3: 即時查詢（美股 ＋ 香港巴士） ==================== -->
+    <div class="page-panel" id="panel-2" data-page-index="2">
       <div class="land-split">
         <div class="land-col-left">
           <!-- Ad-hoc 美股查詢 -->
           <section class="section-block" aria-label="美股即時查詢">
             <div class="section-bar">
               <span class="section-heading"><span class="section-accent-bar market"></span>美股即時查詢</span>
-              <span class="section-sub">輸入任何美股代號 · 可一鍵釘選到首頁</span>
+              <span class="section-sub">輸入任何美股代號 · 可一鍵釘選到美股頁</span>
             </div>
             <div class="tool-panel">
               <form class="search-form" id="stock-search-form">
@@ -161,7 +167,7 @@
                 <button type="button" class="q-pill" data-sym="BRK.B">BRK.B</button>
               </div>
               <div class="lookup-result" id="stock-lookup-result">
-                <div class="lookup-placeholder">輸入或點選上方股票代號，即查即時價格、日內高低並可釘選到首頁。</div>
+                <div class="lookup-placeholder">輸入或點選上方股票代號，即查即時價格、日內高低並可釘選到美股頁。</div>
               </div>
               <div class="pinned-bar" id="pinned-stocks-bar"></div>
             </div>
@@ -203,7 +209,7 @@
               </div>
 
               <div class="lookup-result" id="bus-lookup-result">
-                <div class="lookup-placeholder">揀選城巴或九巴並輸入路線號，即可載入沿途車站同實時到站時間，仲可以釘選去首頁。</div>
+                <div class="lookup-placeholder">揀選城巴或九巴並輸入路線號，即可載入沿途車站同實時到站時間，仲可以釘選去總覽頁。</div>
               </div>
               <div class="pinned-bar" id="pinned-buses-bar"></div>
             </div>
@@ -212,8 +218,8 @@
       </div>
     </div>
 
-    <!-- ==================== PAGE 3: 外匯匯率 ＋ 加密貨幣 ==================== -->
-    <div class="page-panel" id="panel-2" data-page-index="2">
+    <!-- ==================== PAGE 4: 外匯匯率 ＋ 加密貨幣 ==================== -->
+    <div class="page-panel" id="panel-3" data-page-index="3">
       <div class="land-split">
         <div class="land-col-left">
           <!-- 港幣即時外匯匯率 -->
@@ -264,8 +270,8 @@
       </div>
     </div>
 
-    <!-- ==================== PAGE 4: 航班動態（飛常準 VariFlight 風格） ==================== -->
-    <div class="page-panel" id="panel-3" data-page-index="3">
+    <!-- ==================== PAGE 5: 航班動態（飛常準 VariFlight 風格） ==================== -->
+    <div class="page-panel" id="panel-4" data-page-index="4">
       <section class="section-block" aria-label="航班動態追蹤">
         <div class="section-bar">
           <span class="section-heading"><span class="section-accent-bar flight"></span>航班動態</span>
@@ -305,8 +311,8 @@
       </section>
     </div>
 
-    <!-- ==================== PAGE 5: 中國萬年曆（天干地支 ＋ 二十四節氣） ==================== -->
-    <div class="page-panel" id="panel-4" data-page-index="4">
+    <!-- ==================== PAGE 6: 中國萬年曆（天干地支 ＋ 二十四節氣） ==================== -->
+    <div class="page-panel" id="panel-5" data-page-index="5">
       <section class="section-block" aria-label="中國萬年曆">
         <div class="section-bar">
           <span class="section-heading"><span class="section-accent-bar cal-accent"></span>中國萬年曆</span>
@@ -363,6 +369,7 @@
       <span class="p-dot" data-page="2"></span>
       <span class="p-dot" data-page="3"></span>
       <span class="p-dot" data-page="4"></span>
+      <span class="p-dot" data-page="5"></span>
       <span class="swipe-hint">← 左右滑動或點選上方頁籤切換頁面 →</span>
     </div>
 
@@ -373,7 +380,7 @@
 
   </main>
 
-  <script src="lunar.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="lunar.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
