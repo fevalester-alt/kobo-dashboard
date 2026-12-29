@@ -452,6 +452,79 @@
   }
 
   // ==================== US MARKETS (INDEX BANNER + 3x2 GRID) ====================
+  function getStockLogoSVG(sym) {
+    // Crisp bespoke inline SVG medallions (32x32) — instant load on Kobo & iPad, zero external failures
+    var logos = {
+      // SPDR S&P 500 ETF
+      SPY: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#136f3e"/>' +
+        '<polyline points="5,22 11,17 16,19 23,11 27,13" fill="none" stroke="#8de0b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<text x="16" y="13" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="8.5" font-weight="800" fill="#ffffff" letter-spacing="0.4">S&amp;P</text>' +
+        '<text x="16" y="28" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="7.5" font-weight="800" fill="#d9f5e5">500</text>' +
+        '</svg>',
+
+      // Invesco Nasdaq 100 ETF
+      QQQ: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#0082c8"/>' +
+        '<path d="M8 23 L13 9 H16.5 L11.5 23 Z" fill="#ffffff"/>' +
+        '<path d="M15.5 23 L20.5 9 H24 L19 23 Z" fill="#8fd4f7"/>' +
+        '<path d="M13 9 L19 23 H15.5 L9.5 9 Z" fill="#ffffff" opacity="0.92"/>' +
+        '</svg>',
+
+      // Apple
+      AAPL: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#1d1d1f"/>' +
+        '<path d="M19.7 8.4c.7-.9 1.2-2.1 1.1-3.3-1 .1-2.3.7-3 1.6-.6.7-1.2 2-1 3.2 1.1.1 2.2-.6 2.9-1.5z" fill="#ffffff"/>' +
+        '<path d="M23.2 17.5c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.7-2.8-.7-1.4 0-2.7.8-3.5 2.1-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4-.1 0-2.5-1-2.5-3.4z" fill="#ffffff"/>' +
+        '</svg>',
+
+      // Tesla
+      TSLA: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#cc0000"/>' +
+        '<path d="M6.5 9.8c3.2-1.4 6.5-1.8 9.5-1.8s6.3.4 9.5 1.8l-.8 1.6c-2.6-1-5.4-1.3-8.7-1.3s-6.1.3-8.7 1.3l-.8-1.6z" fill="#ffffff"/>' +
+        '<path d="M8.8 12.6c2.2-.6 4.4-.9 6.2-.9l1 1.4 1-1.4c1.8 0 4 .3 6.2.9-.7 1-1.5 1.6-2.7 1.8-.9-.5-2-.7-3-.7L16 25.5l-1.5-11.8c-1 0-2.1.2-3 .7-1.2-.2-2-.8-2.7-1.8z" fill="#ffffff"/>' +
+        '</svg>',
+
+      // Palantir
+      PLTR: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#111317"/>' +
+        '<circle cx="16" cy="13" r="5.6" fill="none" stroke="#ffffff" stroke-width="2.5"/>' +
+        '<path d="M8.5 21.5 L16 25.4 L23.5 21.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>' +
+        '</svg>',
+
+      // CrowdStrike
+      CRWD: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#e01f26"/>' +
+        '<path d="M6 12.5 L16.2 15.2 L26 9.5 L20.5 17.6 L25 20.8 L16 19.6 L11.5 24 L12.8 18.2 L6 12.5 Z" fill="#ffffff"/>' +
+        '</svg>',
+
+      // JPMorgan Chase
+      JPM: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#0d4f96"/>' +
+        '<polygon points="12.5,6 19.5,6 19.5,11 12.5,11" fill="#ffffff"/>' +
+        '<polygon points="21,12.5 26,12.5 26,19.5 21,19.5" fill="#ffffff"/>' +
+        '<polygon points="12.5,21 19.5,21 19.5,26 12.5,26" fill="#ffffff"/>' +
+        '<polygon points="6,12.5 11,12.5 11,19.5 6,19.5" fill="#ffffff"/>' +
+        '<polygon points="12.5,6 11,11 6,12.5 11,12.5" fill="#9bc5f2"/>' +
+        '<polygon points="19.5,6 21,11 26,12.5 21,12.5" fill="#9bc5f2"/>' +
+        '<polygon points="26,19.5 21,21 19.5,26 19.5,21" fill="#9bc5f2"/>' +
+        '<polygon points="6,19.5 11,21 12.5,26 12.5,21" fill="#9bc5f2"/>' +
+        '</svg>',
+
+      // Visa
+      V: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#1a1f71"/>' +
+        '<polygon points="7.5,9.5 12.5,9.5 14,13 9.5,11.2" fill="#f7b600"/>' +
+        '<polygon points="10.2,9.5 14.2,9.5 17.1,19.5 21.4,9.5 25.2,9.5 18.7,23.5 14.8,23.5" fill="#ffffff"/>' +
+        '</svg>'
+    };
+    return logos[sym] ||
+      '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#1e3a5f"/>' +
+        '<text x="16" y="20" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="800" fill="#fff">' + escapeHTML(sym.charAt(0)) + '</text>' +
+      '</svg>';
+  }
+
   function renderMarketSkeleton() {
     // Tier A: Index banners
     var idxHTML = '';
@@ -461,8 +534,13 @@
         '<div class="index-tile">' +
           '<div class="index-inner">' +
             '<div class="index-id">' +
-              '<span class="index-sym">' + escapeHTML(idx.sym) + '</span>' +
-              '<span class="index-name">' + escapeHTML(idx.name) + '</span>' +
+              '<div class="ticker-head">' +
+                '<div class="ticker-logo-cell"><span class="ticker-logo index-logo">' + getStockLogoSVG(idx.sym) + '</span></div>' +
+                '<div class="ticker-text-cell">' +
+                  '<span class="index-sym">' + escapeHTML(idx.sym) + '</span>' +
+                  '<span class="index-name">' + escapeHTML(idx.name) + '</span>' +
+                '</div>' +
+              '</div>' +
             '</div>' +
             '<div class="index-quote">' +
               '<span class="index-price" id="sp-' + idx.sym + '">--</span>' +
@@ -484,8 +562,13 @@
             '<td class="equity-card">' +
               '<div class="eq-top">' +
                 '<div class="eq-sym-wrap">' +
-                  '<span class="eq-sym">' + escapeHTML(st.sym) + '</span>' +
-                  '<span class="eq-name">' + escapeHTML(st.name) + '</span>' +
+                  '<div class="ticker-head">' +
+                    '<div class="ticker-logo-cell"><span class="ticker-logo">' + getStockLogoSVG(st.sym) + '</span></div>' +
+                    '<div class="ticker-text-cell">' +
+                      '<span class="eq-sym">' + escapeHTML(st.sym) + '</span>' +
+                      '<span class="eq-name">' + escapeHTML(st.name) + '</span>' +
+                    '</div>' +
+                  '</div>' +
                 '</div>' +
                 '<div class="eq-badge-wrap">' +
                   '<span class="eq-chg flat" id="sc-' + st.sym + '">--</span>' +
