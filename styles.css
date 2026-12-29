@@ -1,5 +1,5 @@
-/* Kobo E-Ink Office Dashboard — High-Contrast Swiss Typographic Style */
-/* Designed for crisp 300 PPI monochrome E-Ink displays & broad WebKit compatibility */
+/* Kobo Office Dashboard — Editorial Swiss & Kaleido E-Ink Design System */
+/* Supports rich muted editorial color (Kaleido 3 / screens) + 1-tap pure monochrome E-Ink mode */
 
 * {
   box-sizing: border-box;
@@ -8,9 +8,9 @@
 }
 
 html, body {
-  background-color: #ffffff;
-  color: #000000;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans CJK TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+  background-color: #f4f1ea;
+  color: #161a20;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans CJK TC", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   line-height: 1.35;
 }
@@ -18,17 +18,42 @@ html, body {
 .page {
   max-width: 820px;
   margin: 0 auto;
-  padding: 16px 18px 14px 18px;
+  padding: 16px 20px 14px 20px;
 }
 
 /* ==================== MASTHEAD ==================== */
 .masthead {
-  width: 100%;
+  border-top: 3.5px solid #161a20;
+  border-bottom: 1.5px solid #161a20;
+  padding: 10px 0 11px 0;
+  margin-bottom: 14px;
+}
+
+.masthead-eyebrow {
   display: table;
+  width: 100%;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #5c6370;
+  margin-bottom: 6px;
+}
+
+.eyebrow-left {
+  display: table-cell;
+  text-align: left;
+}
+
+.eyebrow-right {
+  display: table-cell;
+  text-align: right;
+}
+
+.masthead-main {
+  display: table;
+  width: 100%;
   table-layout: fixed;
-  border-bottom: 3px solid #000000;
-  padding-bottom: 10px;
-  margin-bottom: 12px;
 }
 
 .masthead-left,
@@ -38,74 +63,95 @@ html, body {
 }
 
 .masthead-left {
-  width: 50%;
+  width: 48%;
 }
 
 .masthead-right {
-  width: 50%;
+  width: 52%;
   text-align: right;
 }
 
 .clock {
-  font-size: 54px;
+  font-size: 58px;
   font-weight: 800;
-  letter-spacing: -2px;
-  line-height: 0.95;
+  letter-spacing: -2.5px;
+  line-height: 0.9;
+  color: #161a20;
   font-variant-numeric: tabular-nums;
 }
 
+.clock-colon {
+  color: #b8422b;
+  margin: 0 1px;
+}
+
 .date-line {
-  font-size: 18px;
+  font-family: Georgia, "Noto Serif CJK TC", "Songti TC", serif;
+  font-size: 19px;
   font-weight: 700;
-  margin-bottom: 6px;
+  color: #161a20;
+  margin-bottom: 7px;
 }
 
 .weekday-badge {
   display: inline-block;
-  background-color: #000000;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", sans-serif;
+  background-color: #1e3a5f;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  padding: 2px 8px;
-  margin-left: 6px;
-  vertical-align: middle;
+  padding: 2px 9px;
+  margin-left: 8px;
+  vertical-align: 2px;
   border-radius: 2px;
+  letter-spacing: 0.5px;
 }
 
 .meta-controls {
-  font-size: 12px;
-  color: #333333;
+  font-size: 11px;
+  color: #4f5663;
 }
 
-.refresh-btn {
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #1e6b45;
+  margin-right: 4px;
+  vertical-align: 0;
+}
+
+.ctrl-btn {
   display: inline-block;
   background-color: #ffffff;
-  color: #000000;
-  border: 1.5px solid #000000;
+  color: #161a20;
+  border: 1px solid #9aa0a8;
   border-radius: 3px;
-  padding: 2px 8px;
-  font-size: 12px;
+  padding: 3px 9px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
-  margin-left: 8px;
+  margin-left: 6px;
   font-family: inherit;
 }
 
-.refresh-btn:active {
-  background-color: #000000;
+.ctrl-btn:active {
+  background-color: #161a20;
   color: #ffffff;
+  border-color: #161a20;
 }
 
 /* ==================== WARNING BANNER ==================== */
 .warning-banner {
   display: none;
-  background-color: #000000;
+  background-color: #b8422b;
   color: #ffffff;
-  padding: 8px 12px;
-  margin-bottom: 12px;
-  font-size: 14px;
+  padding: 8px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
   font-weight: 700;
-  border-radius: 2px;
+  border-radius: 4px;
   line-height: 1.4;
 }
 
@@ -113,266 +159,320 @@ html, body {
   display: block;
 }
 
-/* ==================== MODULE CARDS ==================== */
-.card {
-  border: 2px solid #000000;
-  border-radius: 3px;
-  margin-bottom: 12px;
-  background-color: #ffffff;
+/* ==================== SECTION HEADERS ==================== */
+.section-block {
+  margin-bottom: 14px;
 }
 
-.card-header {
+.section-bar {
   display: table;
   width: 100%;
-  border-bottom: 1.5px solid #000000;
-  padding: 6px 12px;
-  background-color: #f0f0f0;
+  margin-bottom: 7px;
 }
 
-.card-title {
+.section-heading {
   display: table-cell;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.8px;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
+  color: #1e3a5f;
   vertical-align: middle;
 }
 
-.card-sub {
+.section-accent-bar {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background-color: #1e3a5f;
+  margin-right: 7px;
+  vertical-align: -1px;
+  border-radius: 1px;
+}
+
+.section-accent-bar.transit {
+  background-color: #b8422b;
+}
+
+.section-accent-bar.market {
+  background-color: #1e6b45;
+}
+
+.section-sub {
   display: table-cell;
   text-align: right;
   font-size: 11px;
   font-weight: 600;
-  color: #333333;
+  color: #5c6370;
   vertical-align: middle;
 }
 
-.card-body {
-  padding: 10px 12px;
+/* ==================== 1. WEATHER HERO MODULE ==================== */
+.weather-panel {
+  background-color: #ffffff;
+  border: 1px solid #d5cfc3;
+  border-top: 2.5px solid #1e3a5f;
+  border-radius: 4px;
+  padding: 12px 14px;
 }
 
-/* ==================== WEATHER SECTION ==================== */
-.weather-grid {
+.weather-layout {
   display: table;
   width: 100%;
   table-layout: fixed;
 }
 
-.weather-now,
-.weather-forecast {
+.weather-current,
+.weather-outlook {
   display: table-cell;
   vertical-align: top;
 }
 
-.weather-now {
-  width: 48%;
-  padding-right: 14px;
-  border-right: 1px solid #000000;
+.weather-current {
+  width: 46%;
+  padding-right: 16px;
+  border-right: 1px solid #e2ddd2;
 }
 
-.weather-forecast {
-  width: 52%;
-  padding-left: 14px;
+.weather-outlook {
+  width: 54%;
+  padding-left: 16px;
 }
 
-.weather-hero {
+.weather-hero-row {
   display: table;
   width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
-.weather-icon-wrap {
+.weather-icon-box {
   display: table-cell;
-  width: 56px;
+  width: 60px;
   vertical-align: middle;
 }
 
-.weather-icon-wrap svg {
-  width: 48px;
-  height: 48px;
+.weather-icon-box svg {
+  width: 52px;
+  height: 52px;
   display: block;
 }
 
-.weather-temp-wrap {
+.weather-reading {
   display: table-cell;
   vertical-align: middle;
   padding-left: 6px;
 }
 
 .weather-temp {
-  font-size: 40px;
+  font-size: 44px;
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: -1px;
+  line-height: 0.95;
+  letter-spacing: -1.5px;
+  color: #161a20;
   font-variant-numeric: tabular-nums;
 }
 
 .weather-cond {
   font-size: 14px;
   font-weight: 700;
-  margin-top: 3px;
+  color: #1e3a5f;
+  margin-top: 4px;
 }
 
-.weather-metrics {
+.weather-chips {
   display: table;
   width: 100%;
-  border-top: 1px solid #cccccc;
-  padding-top: 7px;
-  font-size: 12px;
+  border-collapse: separate;
+  border-spacing: 6px 0;
+  margin-left: -6px;
+  width: calc(100% + 12px);
 }
 
-.metric-item {
+.w-chip {
   display: table-cell;
+  background-color: #f4f1ea;
+  border-radius: 3px;
+  padding: 6px 8px;
   width: 33.33%;
 }
 
-.metric-label {
+.w-chip-label {
   display: block;
-  font-size: 11px;
-  color: #444444;
-}
-
-.metric-val {
-  display: block;
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  color: #5c6370;
+  margin-bottom: 2px;
 }
 
-.forecast-summary {
-  font-size: 12px;
-  color: #222222;
-  margin-bottom: 8px;
-  line-height: 1.4;
-}
-
-.forecast-table {
-  width: 100%;
-  border-collapse: collapse;
+.w-chip-val {
+  display: block;
   font-size: 13px;
-}
-
-.forecast-table td {
-  padding: 4px 0;
-  border-top: 1px solid #d4d4d4;
-  vertical-align: middle;
-}
-
-.forecast-day {
-  font-weight: 700;
-  width: 54px;
-}
-
-.forecast-icon-cell {
-  width: 26px;
-  text-align: center;
-}
-
-.forecast-icon-cell svg {
-  width: 18px;
-  height: 18px;
-  vertical-align: middle;
-}
-
-.forecast-psr {
-  font-size: 11px;
-  color: #333333;
-  padding-left: 6px;
-}
-
-.forecast-range {
-  text-align: right;
-  font-weight: 700;
+  font-weight: 800;
+  color: #161a20;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
-/* ==================== BUS ETA SECTION ==================== */
-.bus-list {
+.forecast-note {
+  font-size: 12px;
+  color: #3a404a;
+  line-height: 1.45;
+  margin-bottom: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #e7e3da;
+}
+
+.forecast-cards {
+  display: table;
+  width: calc(100% + 8px);
+  margin-left: -4px;
+  border-collapse: separate;
+  border-spacing: 4px 0;
+  table-layout: fixed;
+}
+
+.f-day-card {
+  display: table-cell;
+  background-color: #f8f6f1;
+  border: 1px solid #e4dfd5;
+  border-radius: 3px;
+  padding: 7px 6px;
+  text-align: center;
+  vertical-align: top;
+}
+
+.f-day-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #1e3a5f;
+  margin-bottom: 4px;
+}
+
+.f-day-icon svg {
+  width: 24px;
+  height: 24px;
+  display: inline-block;
+  margin-bottom: 3px;
+}
+
+.f-day-temp {
+  font-size: 13px;
+  font-weight: 800;
+  color: #161a20;
+  font-variant-numeric: tabular-nums;
+}
+
+.f-day-psr {
+  font-size: 10px;
+  color: #5c6370;
+  margin-top: 2px;
+}
+
+/* ==================== 2. TRANSIT DEPARTURES BOARD ==================== */
+.bus-panel {
+  background-color: #ffffff;
+  border: 1px solid #d5cfc3;
+  border-top: 2.5px solid #b8422b;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bus-table {
   width: 100%;
   border-collapse: collapse;
 }
 
 .bus-row td {
-  padding: 8px 0;
-  border-bottom: 1px solid #cccccc;
+  padding: 9px 14px;
+  border-bottom: 1px solid #e7e3da;
   vertical-align: middle;
+}
+
+.bus-row:nth-child(even) {
+  background-color: #faf8f4;
 }
 
 .bus-row:last-child td {
   border-bottom: none;
-  padding-bottom: 2px;
 }
 
-.bus-row:first-child td {
-  padding-top: 2px;
-}
-
-.bus-route-cell {
-  width: 60px;
-  padding-right: 10px;
+.bus-badge-cell {
+  width: 72px;
+  padding-right: 0 !important;
 }
 
 .route-badge {
   display: inline-block;
-  width: 52px;
+  width: 54px;
   text-align: center;
-  background-color: #000000;
   color: #ffffff;
   font-size: 19px;
   font-weight: 800;
-  padding: 4px 0;
-  border-radius: 3px;
+  padding: 5px 0;
+  border-radius: 4px;
   letter-spacing: -0.5px;
   font-variant-numeric: tabular-nums;
 }
 
-.bus-info-cell {
-  padding-right: 8px;
+.route-badge.route-joint {
+  background-color: #1e3a5f;
+}
+
+.route-badge.route-island {
+  background-color: #b8422b;
+}
+
+.bus-meta-cell {
+  padding-left: 10px !important;
+  padding-right: 8px !important;
 }
 
 .bus-dest {
   font-size: 16px;
   font-weight: 800;
+  color: #161a20;
   line-height: 1.2;
 }
 
 .bus-stop {
   font-size: 12px;
-  color: #333333;
+  color: #5c6370;
   margin-top: 2px;
 }
 
-.joint-tag {
+.joint-pill {
   display: inline-block;
   font-size: 10px;
   font-weight: 700;
-  border: 1px solid #000000;
-  padding: 0 4px;
+  color: #1e3a5f;
+  background-color: #e8eef5;
+  border: 1px solid #b8c9dc;
+  padding: 0 5px;
   border-radius: 2px;
-  margin-left: 5px;
+  margin-left: 6px;
   vertical-align: 1px;
 }
 
 .bus-etas-cell {
   text-align: right;
   white-space: nowrap;
-  width: 245px;
+  width: 260px;
 }
 
-.eta-pill {
+.eta-chip {
   display: inline-block;
   min-width: 72px;
   text-align: center;
-  border: 1.5px solid #000000;
-  border-radius: 3px;
-  padding: 3px 6px;
+  border-radius: 4px;
+  padding: 4px 7px;
   margin-left: 6px;
   vertical-align: middle;
+  background-color: #f4f1ea;
+  border: 1px solid #d5cfc3;
 }
 
-.eta-pill.eta-next {
-  background-color: #000000;
+.eta-chip.eta-first {
+  background-color: #161a20;
+  border-color: #161a20;
   color: #ffffff;
 }
 
@@ -386,133 +486,219 @@ html, body {
 
 .eta-clock {
   display: block;
-  font-size: 11px;
-  line-height: 1.15;
+  font-size: 10px;
+  line-height: 1.2;
+  margin-top: 1px;
   font-variant-numeric: tabular-nums;
 }
 
-.eta-pill.eta-next .eta-clock {
-  color: #e6e6e6;
+.eta-chip.eta-first .eta-clock {
+  color: #d6dde6;
 }
 
-.eta-pill:not(.eta-next) .eta-clock {
-  color: #333333;
+.eta-chip:not(.eta-first) .eta-clock {
+  color: #5c6370;
 }
 
 .eta-empty {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: #444444;
+  color: #777e8a;
 }
 
-/* ==================== STOCKS SECTION ==================== */
-.stock-table {
-  width: 100%;
-  border-collapse: collapse;
+/* ==================== 3. TIERED US MARKET WATCHLIST ==================== */
+/* Tier A: Market Index Banner Strip (SPY / QQQ) */
+.index-strip {
+  display: table;
+  width: calc(100% + 10px);
+  margin-left: -5px;
+  border-collapse: separate;
+  border-spacing: 5px 0;
   table-layout: fixed;
+  margin-bottom: 8px;
 }
 
-.stock-cell {
-  width: 50%;
-  padding: 7px 10px;
-  border-bottom: 1px solid #cccccc;
+.index-tile {
+  display: table-cell;
+  background-color: #161a20;
+  color: #ffffff;
+  border-radius: 4px;
+  padding: 10px 14px;
   vertical-align: middle;
 }
 
-.stock-cell-left {
-  border-right: 1.5px solid #000000;
-  padding-left: 2px;
-}
-
-.stock-cell-right {
-  padding-right: 2px;
-}
-
-.stock-table tr:last-child .stock-cell {
-  border-bottom: none;
-  padding-bottom: 2px;
-}
-
-.stock-table tr:first-child .stock-cell {
-  padding-top: 2px;
-}
-
-.stock-inner {
+.index-inner {
   display: table;
   width: 100%;
 }
 
-.stock-id {
+.index-id {
   display: table-cell;
   vertical-align: middle;
 }
 
-.stock-sym {
-  font-size: 17px;
+.index-sym {
+  font-size: 18px;
   font-weight: 800;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.5px;
 }
 
-.stock-name {
+.index-name {
   display: block;
   font-size: 11px;
-  color: #444444;
+  color: #b5bcc7;
 }
 
-.stock-quote {
+.index-quote {
   display: table-cell;
   text-align: right;
   vertical-align: middle;
   white-space: nowrap;
 }
 
-.stock-price {
-  display: inline-block;
-  font-size: 17px;
+.index-price {
+  display: block;
+  font-size: 20px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  margin-right: 7px;
-  vertical-align: middle;
+  line-height: 1.1;
 }
 
-.stock-chg {
+.index-chg {
   display: inline-block;
-  min-width: 72px;
-  text-align: center;
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.index-chg.up {
+  background-color: #1e6b45;
+  color: #ffffff;
+}
+
+.index-chg.down {
+  background-color: #b8422b;
+  color: #ffffff;
+}
+
+.index-chg.flat {
+  background-color: #3a404a;
+  color: #e2e6ec;
+}
+
+/* Tier B: 3x2 Equity Card Grid */
+.equity-grid {
+  width: calc(100% + 8px);
+  margin-left: -4px;
+  border-collapse: separate;
+  border-spacing: 4px 6px;
+  table-layout: fixed;
+}
+
+.equity-card {
+  background-color: #ffffff;
+  border: 1px solid #d5cfc3;
+  border-radius: 4px;
+  padding: 9px 11px;
+  vertical-align: top;
+}
+
+.eq-top {
+  display: table;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.eq-sym-wrap {
+  display: table-cell;
+  vertical-align: top;
+}
+
+.eq-sym {
+  font-size: 16px;
   font-weight: 800;
-  padding: 3px 6px;
+  color: #161a20;
+  line-height: 1.1;
+}
+
+.eq-name {
+  display: block;
+  font-size: 11px;
+  color: #5c6370;
+  margin-top: 1px;
+}
+
+.eq-badge-wrap {
+  display: table-cell;
+  text-align: right;
+  vertical-align: top;
+}
+
+.eq-chg {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 6px;
   border-radius: 3px;
   font-variant-numeric: tabular-nums;
-  vertical-align: middle;
+  white-space: nowrap;
 }
 
-/* Up = solid black ink; Down = outlined white box (instant monochrome clarity) */
-.stock-chg.up {
-  background-color: #000000;
-  color: #ffffff;
-  border: 1.5px solid #000000;
+.eq-chg.up {
+  background-color: #e4f2ea;
+  color: #165938;
+  border: 1px solid #a9d4bc;
 }
 
-.stock-chg.down {
-  background-color: #ffffff;
-  color: #000000;
-  border: 1.5px solid #000000;
+.eq-chg.down {
+  background-color: #fbeae6;
+  color: #a3331e;
+  border: 1px solid #e2b3a9;
 }
 
-.stock-chg.flat {
-  background-color: #eeeeee;
-  color: #000000;
-  border: 1px solid #999999;
+.eq-chg.flat {
+  background-color: #efede8;
+  color: #4f5663;
+  border: 1px solid #d5cfc3;
+}
+
+.eq-bottom {
+  display: table;
+  width: 100%;
+  border-top: 1px solid #efede8;
+  padding-top: 5px;
+}
+
+.eq-price {
+  display: table-cell;
+  font-size: 18px;
+  font-weight: 800;
+  color: #161a20;
+  font-variant-numeric: tabular-nums;
+}
+
+.eq-delta {
+  display: table-cell;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5c6370;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ==================== FOOTER ==================== */
 .footer {
   display: table;
   width: 100%;
+  border-top: 1px solid #d5cfc3;
+  padding-top: 7px;
+  margin-top: 4px;
   font-size: 11px;
-  color: #333333;
-  padding-top: 2px;
+  color: #5c6370;
 }
 
 .footer-left {
@@ -525,47 +711,104 @@ html, body {
   text-align: right;
 }
 
+/* ==================== PURE MONOCHROME E-INK THEME OVERRIDE ==================== */
+html.theme-mono,
+body.theme-mono {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+body.theme-mono svg {
+  -webkit-filter: grayscale(100%) contrast(130%);
+  filter: grayscale(100%) contrast(130%);
+}
+
+body.theme-mono .clock-colon {
+  color: #000000;
+}
+
+body.theme-mono .weekday-badge,
+body.theme-mono .section-accent-bar,
+body.theme-mono .route-badge.route-joint,
+body.theme-mono .route-badge.route-island,
+body.theme-mono .status-dot,
+body.theme-mono .warning-banner,
+body.theme-mono .index-tile {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+body.theme-mono .section-heading,
+body.theme-mono .weather-cond,
+body.theme-mono .f-day-name {
+  color: #000000;
+}
+
+body.theme-mono .weather-panel,
+body.theme-mono .bus-panel,
+body.theme-mono .equity-card {
+  border-color: #000000;
+  border-top-color: #000000;
+  background-color: #ffffff;
+}
+
+body.theme-mono .w-chip,
+body.theme-mono .f-day-card,
+body.theme-mono .bus-row:nth-child(even) {
+  background-color: #f3f3f3;
+  border-color: #cccccc;
+}
+
+body.theme-mono .joint-pill {
+  color: #000000;
+  background-color: #ffffff;
+  border-color: #000000;
+}
+
+body.theme-mono .eq-chg.up,
+body.theme-mono .index-chg.up {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+body.theme-mono .eq-chg.down,
+body.theme-mono .index-chg.down {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1.5px solid #000000;
+}
+
 /* ==================== NARROW SCREEN ADAPTATION ==================== */
-@media (max-width: 580px) {
+@media (max-width: 600px) {
   .page {
     padding: 12px 12px 10px 12px;
   }
   .clock {
-    font-size: 44px;
+    font-size: 46px;
   }
-  .weather-grid,
-  .weather-now,
-  .weather-forecast {
+  .weather-layout,
+  .weather-current,
+  .weather-outlook {
     display: block;
     width: 100%;
   }
-  .weather-now {
+  .weather-current {
     padding-right: 0;
     border-right: none;
-    border-bottom: 1px solid #000000;
+    border-bottom: 1px solid #e2ddd2;
     padding-bottom: 10px;
     margin-bottom: 10px;
   }
-  .weather-forecast {
+  .weather-outlook {
     padding-left: 0;
   }
   .bus-etas-cell {
     width: auto;
   }
-  .eta-pill {
-    min-width: 60px;
-    padding: 2px 4px;
+  .eta-chip {
+    min-width: 58px;
+    padding: 3px 4px;
     margin-left: 4px;
-  }
-  .stock-price {
-    display: block;
-    margin-right: 0;
-    margin-bottom: 2px;
-    font-size: 15px;
-  }
-  .stock-chg {
-    min-width: 64px;
-    font-size: 11px;
-    padding: 2px 4px;
   }
 }

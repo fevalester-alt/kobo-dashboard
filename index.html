@@ -4,85 +4,88 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="refresh" content="60">
-  <meta name="description" content="Kobo E-Ink 日常資訊儀表板：香港天文台即時天氣及預報、城巴及九巴聯營實時巴士到站時間、美股即時報價。">
+  <meta name="description" content="Kobo Office Dashboard：香港天文台即時天氣及三日預報、城巴及九巴聯營實時到站時間、美股指數及觀察名單。">
   <title>Kobo Office Dashboard</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='bold' fill='%23fff'%3EK%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231e3a5f'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='17' font-weight='bold' fill='%23f4f1ea'%3EK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <main class="page">
 
-    <!-- 頂部時鐘與日期 -->
+    <!-- 雜誌式頂欄：時鐘、日期與主題切換 -->
     <header class="masthead">
-      <div class="masthead-left">
-        <h1 class="clock" id="clock">--:--</h1>
+      <div class="masthead-eyebrow">
+        <span class="eyebrow-left">HONG KONG · DAILY BRIEFING</span>
+        <span class="eyebrow-right" id="eyebrow-weather-station">香港天文台</span>
       </div>
-      <div class="masthead-right">
-        <div class="date-line">
-          <span id="date-text">載入日期中...</span><span class="weekday-badge" id="weekday-badge">--</span>
+      <div class="masthead-main">
+        <div class="masthead-left">
+          <h1 class="clock" id="clock">--<span class="clock-colon">:</span>--</h1>
         </div>
-        <div class="meta-controls">
-          <span id="sync-status">同步中...</span>
-          <button type="button" class="refresh-btn" id="refresh-btn" onclick="window.location.reload();">↻ 更新</button>
+        <div class="masthead-right">
+          <div class="date-line">
+            <span id="date-text">載入日期中...</span><span class="weekday-badge" id="weekday-badge">--</span>
+          </div>
+          <div class="meta-controls">
+            <span class="status-dot"></span><span id="sync-status">同步中...</span>
+            <button type="button" class="ctrl-btn" id="theme-btn">◐ 黑白</button>
+            <button type="button" class="ctrl-btn" id="refresh-btn" onclick="window.location.reload();">↻ 更新</button>
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- 天文台生效警告（僅於有警告時顯示） -->
+    <!-- 天文台生效警告橫幅（有警告時顯示） -->
     <div class="warning-banner" id="warning-banner" role="alert"></div>
 
-    <!-- 1. 香港天文台天氣與未來三日預報 -->
-    <section class="card" aria-label="香港天氣">
-      <div class="card-header">
-        <span class="card-title">香港天氣 · 天文台</span>
-        <span class="card-sub" id="weather-station">香港天文台</span>
+    <!-- 1. 香港天氣與三日預報 -->
+    <section class="section-block" aria-label="香港天氣">
+      <div class="section-bar">
+        <span class="section-heading"><span class="section-accent-bar"></span>香港天氣</span>
+        <span class="section-sub">香港天文台即時數據</span>
       </div>
-      <div class="card-body">
-        <div class="weather-grid">
-          <div class="weather-now">
-            <div class="weather-hero">
-              <div class="weather-icon-wrap" id="weather-icon"></div>
-              <div class="weather-temp-wrap">
+      <div class="weather-panel">
+        <div class="weather-layout">
+          <div class="weather-current">
+            <div class="weather-hero-row">
+              <div class="weather-icon-box" id="weather-icon"></div>
+              <div class="weather-reading">
                 <div class="weather-temp" id="weather-temp">--°</div>
                 <div class="weather-cond" id="weather-cond">載入天氣中...</div>
               </div>
             </div>
-            <div class="weather-metrics">
-              <div class="metric-item">
-                <span class="metric-label">今日氣溫</span>
-                <span class="metric-val" id="weather-range">-- / --</span>
+            <div class="weather-chips">
+              <div class="w-chip">
+                <span class="w-chip-label">今日氣溫</span>
+                <span class="w-chip-val" id="weather-range">-- / --</span>
               </div>
-              <div class="metric-item">
-                <span class="metric-label">相對濕度</span>
-                <span class="metric-val" id="weather-hum">--%</span>
+              <div class="w-chip">
+                <span class="w-chip-label">相對濕度</span>
+                <span class="w-chip-val" id="weather-hum">--%</span>
               </div>
-              <div class="metric-item">
-                <span class="metric-label">紫外線 / 降雨</span>
-                <span class="metric-val" id="weather-extra">--</span>
+              <div class="w-chip">
+                <span class="w-chip-label">UV · 降雨</span>
+                <span class="w-chip-val" id="weather-extra">--</span>
               </div>
             </div>
           </div>
 
-          <div class="weather-forecast">
-            <div class="forecast-summary" id="forecast-summary">正在讀取天文台預報...</div>
-            <table class="forecast-table" id="forecast-table">
-              <tbody>
-                <tr><td colspan="4" class="eta-empty">載入未來預報中...</td></tr>
-              </tbody>
-            </table>
+          <div class="weather-outlook">
+            <div class="forecast-note" id="forecast-summary">正在讀取天文台預報...</div>
+            <div class="forecast-cards" id="forecast-cards"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. 巴士實時到站（支援城巴 + 九巴聯營合併） -->
-    <section class="card" aria-label="巴士實時到站時間">
-      <div class="card-header">
-        <span class="card-title">巴士實時到站</span>
-        <span class="card-sub">城巴 CTB · 九巴 KMB 聯營合併</span>
+    <!-- 2. 巴士實時到站看板 -->
+    <section class="section-block" aria-label="巴士實時到站時間">
+      <div class="section-bar">
+        <span class="section-heading"><span class="section-accent-bar transit"></span>巴士實時班次</span>
+        <span class="section-sub">城巴 CTB · 九巴 KMB 聯營合併</span>
       </div>
-      <div class="card-body">
-        <table class="bus-list">
+      <div class="bus-panel">
+        <table class="bus-table">
           <tbody id="bus-tbody">
             <tr class="bus-row"><td class="eta-empty">載入巴士班次中...</td></tr>
           </tbody>
@@ -90,28 +93,29 @@
       </div>
     </section>
 
-    <!-- 3. 美股即時報價（固定排序雙欄） -->
-    <section class="card" aria-label="美股即時報價">
-      <div class="card-header">
-        <span class="card-title">美股觀察名單</span>
-        <span class="card-sub">▲ 實心黑 = 升 ｜ ▼ 框線 = 跌</span>
+    <!-- 3. 美股市場：指數橫幅 + 3×2 個股卡片格網 -->
+    <section class="section-block" aria-label="美股市場報價">
+      <div class="section-bar">
+        <span class="section-heading"><span class="section-accent-bar market"></span>美股市場</span>
+        <span class="section-sub">指數 ETF 及核心觀察名單</span>
       </div>
-      <div class="card-body">
-        <table class="stock-table">
-          <tbody id="stock-tbody">
-            <tr><td colspan="2" class="eta-empty">載入報價中...</td></tr>
-          </tbody>
-        </table>
-      </div>
+
+      <!-- 指數橫幅 (SPY / QQQ) -->
+      <div class="index-strip" id="index-strip"></div>
+
+      <!-- 3×2 個股卡片格網 -->
+      <table class="equity-grid">
+        <tbody id="equity-tbody"></tbody>
+      </table>
     </section>
 
     <footer class="footer">
       <span class="footer-left">Kobo Office Dashboard · 每 60 秒自動刷新</span>
-      <span class="footer-right" id="footer-updated">最後更新：--:--</span>
+      <span class="footer-right" id="footer-updated">最後更新：--:-- HKT</span>
     </footer>
 
   </main>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
