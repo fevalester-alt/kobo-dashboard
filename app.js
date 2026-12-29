@@ -1,10 +1,12 @@
-/* Kobo Office Dashboard Logic (ES5 compatible for Kobo WebKit) */
+/* Kobo & iPad Multi-Page Daily Dashboard Logic (ES5 compatible) */
 (function () {
   'use strict';
 
   var FINNHUB_KEY = 'dcp8779r01qmk0lug2t0dcp8779r01qmk0lug2tg';
+  var TOTAL_PAGES = 4;
+  var currentPage = 0;
 
-  var BUS_ROUTES = [
+  var DEFAULT_BUS_ROUTES = [
     {
       id: 'bus-101-kt',
       route: '101',
@@ -49,14 +51,12 @@
     }
   ];
 
-  // Tier A: Index ETFs (SPY replaces Finnhub unsupported SPX)
   var INDEX_STOCKS = [
     { sym: 'SPY', name: 'S&P 500 ETF' },
     { sym: 'QQQ', name: 'Nasdaq 100 ETF' }
   ];
 
-  // Tier B: 3x2 Individual Equities Grid
-  var EQUITY_STOCKS = [
+  var DEFAULT_EQUITY_STOCKS = [
     { sym: 'AAPL', name: 'Apple' },
     { sym: 'TSLA', name: 'Tesla' },
     { sym: 'PLTR', name: 'Palantir' },
@@ -64,6 +64,81 @@
     { sym: 'JPM', name: 'JPMorgan' },
     { sym: 'V', name: 'Visa' }
   ];
+
+  var FX_LIST = [
+    { code: 'JPY', flag: 'JP', name: '日圓', mode: 'per100', sym: '¥' },
+    { code: 'USD', flag: 'US', name: '美元', mode: 'per1', sym: 'US$' },
+    { code: 'GBP', flag: 'UK', name: '英鎊', mode: 'per1', sym: '£' },
+    { code: 'EUR', flag: 'EU', name: '歐元', mode: 'per1', sym: '€' },
+    { code: 'CNY', flag: 'CN', name: '人民幣', mode: 'per1', sym: '¥' },
+    { code: 'TWD', flag: 'TW', name: '新台幣', mode: 'hkdTo', sym: 'NT$' }
+  ];
+
+  var CRYPTO_LIST = [
+    { sym: 'BTC', pair: 'BTCUSDT', name: 'Bitcoin' },
+    { sym: 'ETH', pair: 'ETHUSDT', name: 'Ethereum' },
+    { sym: 'SOL', pair: 'SOLUSDT', name: 'Solana' },
+    { sym: 'XRP', pair: 'XRPUSDT', name: 'XRP' }
+  ];
+
+  // Curated VariFlight-style sample flights (used when no AirLabs API key is set)
+  var DEMO_FLIGHTS = {
+    CX251: {
+      flt: 'CX251', airline: '國泰航空', airlineColor: '#006564', aircraft: 'B77W', age: '13.2年',
+      depCode: 'HKG', depCity: '香港', depTerm: 'T1', depTz: 'GMT+8',
+      depActual: '23:17', depSched: '23:00', depLabel: '實際起飛', pushNote: '實際推出 22:58',
+      arrCode: 'LHR', arrCity: '倫敦希斯羅', arrTerm: 'T3', arrTz: 'GMT+0',
+      arrEst: '05:17', arrSched: '05:25', arrLabel: '預計抵達',
+      statusBig: '起飛', statusSub: '巡航中', etaHeadline: '預計 4小時5分鐘後到達',
+      distKm: '9,608', duration: '14h18m', progress: 0.71, speedKmh: 832, altM: 10363,
+      checkin: 'A, C', checkinSub: '經濟艙 · 1號門', gate: '23', gateSub: '靠廊橋',
+      baggage: '待定', baggageSub: '抵港大堂', stateText: '準點', stateSub: '香港–倫敦正常'
+    },
+    CX500: {
+      flt: 'CX500', airline: '國泰航空', airlineColor: '#006564', aircraft: 'B773', age: '11.4年',
+      depCode: 'HKG', depCity: '香港', depTerm: 'T1', depTz: 'GMT+8',
+      depActual: '15:18', depSched: '15:10', depLabel: '實際起飛', pushNote: '實際推出 15:06',
+      arrCode: 'NRT', arrCity: '東京成田', arrTerm: 'T2', arrTz: 'GMT+9',
+      arrEst: '20:15', arrSched: '20:20', arrLabel: '預計抵達',
+      statusBig: '起飛', statusSub: '巡航中', etaHeadline: '預計 1小時42分鐘後到達',
+      distKm: '2,962', duration: '3h57m', progress: 0.56, speedKmh: 912, altM: 11278,
+      checkin: 'B, C', checkinSub: '南大堂', gate: '34', gateSub: '靠廊橋',
+      baggage: '21', baggageSub: 'T2 抵港', stateText: '準點', stateSub: '香港–東京正常'
+    },
+    CX840: {
+      flt: 'CX840', airline: '國泰航空', airlineColor: '#006564', aircraft: 'A35K', age: '5.8年',
+      depCode: 'HKG', depCity: '香港', depTerm: 'T1', depTz: 'GMT+8',
+      depActual: '16:25', depSched: '16:15', depLabel: '實際起飛', pushNote: '實際推出 16:11',
+      arrCode: 'JFK', arrCity: '紐約甘迺迪', arrTerm: 'T8', arrTz: 'GMT-5',
+      arrEst: '19:08', arrSched: '19:15', arrLabel: '預計抵達',
+      statusBig: '起飛', statusSub: '巡航中', etaHeadline: '預計 6小時20分鐘後到達',
+      distKm: '12,990', duration: '15h43m', progress: 0.60, speedKmh: 874, altM: 10970,
+      checkin: 'A, B', checkinSub: '北面大堂', gate: '62', gateSub: '靠廊橋',
+      baggage: '待定', baggageSub: 'T8 行李區', stateText: '準點', stateSub: '香港–紐約正常'
+    },
+    UO624: {
+      flt: 'UO624', airline: '香港快運', airlineColor: '#5c2d91', aircraft: 'A321N', age: '3.1年',
+      depCode: 'HKG', depCity: '香港', depTerm: 'T1', depTz: 'GMT+8',
+      depActual: '23:52', depSched: '23:45', depLabel: '計劃起飛', pushNote: '登機口開放中',
+      arrCode: 'HND', arrCity: '東京羽田', arrTerm: 'T3', arrTz: 'GMT+9',
+      arrEst: '04:40', arrSched: '04:45', arrLabel: '預計抵達',
+      statusBig: '計劃', statusSub: '候機中', etaHeadline: '預計準點起飛 · 飛行約 3h48m',
+      distKm: '2,894', duration: '3h48m', progress: 0.08, speedKmh: 0, altM: 0,
+      checkin: 'H', checkinSub: '自助寄艙', gate: '205', gateSub: '中場客運廊',
+      baggage: '待定', baggageSub: 'T3 抵港', stateText: '準點', stateSub: '前序航班已就位'
+    },
+    SQ883: {
+      flt: 'SQ883', airline: '新加坡航空', airlineColor: '#1d3c78', aircraft: 'A359', age: '6.4年',
+      depCode: 'HKG', depCity: '香港', depTerm: 'T1', depTz: 'GMT+8',
+      depActual: '14:32', depSched: '14:25', depLabel: '實際起飛', pushNote: '實際推出 14:21',
+      arrCode: 'SIN', arrCity: '新加坡樟宜', arrTerm: 'T3', arrTz: 'GMT+8',
+      arrEst: '18:20', arrSched: '18:25', arrLabel: '預計抵達',
+      statusBig: '起飛', statusSub: '巡航中', etaHeadline: '預計 1小時18分鐘後到達',
+      distKm: '2,566', duration: '3h48m', progress: 0.65, speedKmh: 848, altM: 11580,
+      checkin: 'F', checkinSub: 'T1 離境大堂', gate: '15', gateSub: '靠廊橋',
+      baggage: '43', baggageSub: 'T3 抵港', stateText: '準點', stateSub: '香港–新加坡正常'
+    }
+  };
 
   var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -77,17 +152,60 @@
     90: '酷熱', 91: '炎熱', 92: '清涼', 93: '寒冷'
   };
 
+  // Runtime state for interactive modules
+  var fxRatesFromHKD = null;
+  var fxLoaded = false;
+  var cryptoLoaded = false;
+  var flightLoaded = false;
+  var lastSearchedStock = null;
+
+  var busLookupState = {
+    co: 'ctb',
+    route: '',
+    dir: 'outbound',
+    stops: [],
+    selectedStopId: '',
+    selectedStopName: '',
+    destName: ''
+  };
+
+  // ==================== UTILITIES ====================
   function pad2(n) {
     return n < 10 ? '0' + n : '' + n;
   }
 
   function escapeHTML(str) {
-    if (!str) return '';
+    if (str === null || str === undefined) return '';
     return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function storageGet(key, fallback) {
+    try {
+      var val = window.localStorage.getItem(key);
+      return val !== null ? val : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function storageSet(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (e) {}
+  }
+
+  function storageGetJSON(key, fallback) {
+    var raw = storageGet(key, '');
+    if (!raw) return fallback;
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
   }
 
   function parseISOTime(isoStr) {
@@ -137,6 +255,48 @@
     xhr.send();
   }
 
+  function formatNumber(n, decimals) {
+    var fixed = Number(n).toFixed(decimals);
+    var parts = fixed.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
+  }
+
+  // ==================== PINNED CUSTOM ITEMS ====================
+  function getPinnedStocks() {
+    var list = storageGetJSON('kobo_dash_pinned_stocks', []);
+    return list && list.length ? list : [];
+  }
+
+  function savePinnedStocks(list) {
+    storageSet('kobo_dash_pinned_stocks', JSON.stringify(list));
+  }
+
+  function isStockPinned(sym) {
+    var list = getPinnedStocks();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].sym === sym) return true;
+    }
+    return false;
+  }
+
+  function getPinnedBuses() {
+    var list = storageGetJSON('kobo_dash_pinned_buses', []);
+    return list && list.length ? list : [];
+  }
+
+  function savePinnedBuses(list) {
+    storageSet('kobo_dash_pinned_buses', JSON.stringify(list));
+  }
+
+  function isBusPinned(id) {
+    var list = getPinnedBuses();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return true;
+    }
+    return false;
+  }
+
   // ==================== THEME TOGGLE (COLOR / MONO) ====================
   function applyTheme(mode) {
     var isMono = mode === 'mono';
@@ -146,18 +306,11 @@
     if (btn) {
       btn.innerHTML = isMono ? '◈ 彩色' : '◐ 黑白';
     }
-    try {
-      window.localStorage.setItem('kobo_dash_theme', isMono ? 'mono' : 'color');
-    } catch (e) {}
+    storageSet('kobo_dash_theme', isMono ? 'mono' : 'color');
   }
 
   function initTheme() {
-    var saved = 'color';
-    try {
-      saved = window.localStorage.getItem('kobo_dash_theme') || 'color';
-    } catch (e) {}
-    applyTheme(saved);
-
+    applyTheme(storageGet('kobo_dash_theme', 'color'));
     var btn = document.getElementById('theme-btn');
     if (btn) {
       btn.onclick = function () {
@@ -165,6 +318,119 @@
         applyTheme(next);
       };
     }
+  }
+
+  // ==================== MULTI-PAGE NAVIGATION & TOUCH SWIPE ====================
+  function switchPage(idx) {
+    var next = ((idx % TOTAL_PAGES) + TOTAL_PAGES) % TOTAL_PAGES;
+    currentPage = next;
+    storageSet('kobo_dash_page', '' + next);
+
+    var tabs = document.getElementById('nav-tabs').getElementsByTagName('button');
+    for (var i = 0; i < tabs.length; i++) {
+      var p = parseInt(tabs[i].getAttribute('data-page'), 10);
+      tabs[i].className = p === next ? 'nav-tab active' : 'nav-tab';
+    }
+
+    for (var j = 0; j < TOTAL_PAGES; j++) {
+      var panel = document.getElementById('panel-' + j);
+      if (panel) {
+        panel.className = j === next ? 'page-panel active' : 'page-panel';
+      }
+    }
+
+    var dots = document.getElementById('page-dots-bar').getElementsByTagName('span');
+    for (var d = 0; d < dots.length; d++) {
+      if (dots[d].className.indexOf('p-dot') !== -1) {
+        var dp = parseInt(dots[d].getAttribute('data-page'), 10);
+        dots[d].className = dp === next ? 'p-dot active' : 'p-dot';
+      }
+    }
+
+    // Lazy load pages 3 and 4 when first visited
+    if (next === 2) {
+      if (!fxLoaded) loadFX();
+      if (!cryptoLoaded) loadCrypto();
+    } else if (next === 3) {
+      if (!flightLoaded) {
+        flightLoaded = true;
+        lookupFlight(storageGet('kobo_dash_last_flight', 'CX251'));
+      }
+    }
+  }
+
+  function initNavigation() {
+    var tabs = document.getElementById('nav-tabs').getElementsByTagName('button');
+    for (var i = 0; i < tabs.length; i++) {
+      (function (btn) {
+        btn.onclick = function () {
+          switchPage(parseInt(btn.getAttribute('data-page'), 10));
+        };
+      })(tabs[i]);
+    }
+
+    var dots = document.getElementById('page-dots-bar').getElementsByTagName('span');
+    for (var d = 0; d < dots.length; d++) {
+      if (dots[d].className.indexOf('p-dot') !== -1) {
+        (function (dot) {
+          dot.onclick = function () {
+            switchPage(parseInt(dot.getAttribute('data-page'), 10));
+          };
+        })(dots[d]);
+      }
+    }
+
+    document.getElementById('nav-prev').onclick = function () {
+      switchPage(currentPage - 1);
+    };
+    document.getElementById('nav-next').onclick = function () {
+      switchPage(currentPage + 1);
+    };
+
+    // Touch swipe for iPad / mobile
+    var touchStartX = 0;
+    var touchStartY = 0;
+    var swipeRoot = document.getElementById('swipe-root');
+    if (swipeRoot && swipeRoot.addEventListener) {
+      swipeRoot.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
+          touchStartX = 0;
+          return;
+        }
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, false);
+
+      swipeRoot.addEventListener('touchend', function (e) {
+        if (!touchStartX || !e.changedTouches || e.changedTouches.length !== 1) return;
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        var dy = e.changedTouches[0].clientY - touchStartY;
+        touchStartX = 0;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) {
+            switchPage(currentPage + 1);
+          } else {
+            switchPage(currentPage - 1);
+          }
+        }
+      }, false);
+    }
+
+    // Keyboard Left/Right arrow support (ignore when typing in input)
+    document.onkeydown = function (e) {
+      var ev = e || window.event;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (ev.keyCode === 37) switchPage(currentPage - 1);
+      if (ev.keyCode === 39) switchPage(currentPage + 1);
+    };
+
+    // Restore saved page
+    var savedPage = parseInt(storageGet('kobo_dash_page', '0'), 10);
+    if (isNaN(savedPage) || savedPage < 0 || savedPage >= TOTAL_PAGES) savedPage = 0;
+    switchPage(savedPage);
   }
 
   // ==================== CLOCK (HKT UTC+8) ====================
@@ -181,13 +447,12 @@
     document.getElementById('footer-updated').innerHTML = '最後更新：' + hh + ':' + mm + ':' + ss + ' HKT';
   }
 
-  // ==================== MULTI-TONE EDITORIAL SVG WEATHER ICONS ====================
+  // ==================== SVG WEATHER ICONS ====================
   function getWeatherSVG(code) {
     var c = parseInt(code, 10);
     var sun = '#c27d1a';
     var ink = '#1e3a5f';
     var rain = '#2b5f8f';
-    // Sun (50, 90, 91)
     if (c === 50 || c === 90 || c === 91) {
       return '<svg viewBox="0 0 48 48" fill="none" stroke="' + sun + '" stroke-width="3" stroke-linecap="round">' +
         '<circle cx="24" cy="24" r="9" fill="' + sun + '"/>' +
@@ -197,7 +462,6 @@
         '<line x1="37.4" y1="10.6" x2="33.9" y2="14.1"/><line x1="14.1" y1="33.9" x2="10.6" y2="37.4"/>' +
         '</svg>';
     }
-    // Partly cloudy (51, 52)
     if (c === 51 || c === 52) {
       return '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
         '<circle cx="18" cy="18" r="6" fill="' + sun + '" stroke="' + sun + '"/>' +
@@ -208,7 +472,6 @@
         '<path d="M16 36h18a7 7 0 0 0 1.4-13.8A9 9 0 0 0 18 20.5a6.5 6.5 0 0 0-2 15.5z" fill="#ffffff" stroke="' + ink + '"/>' +
         '</svg>';
     }
-    // Rain / Showers (53, 54, 62, 63, 64)
     if (c === 53 || c === 54 || (c >= 62 && c <= 64)) {
       return '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
         '<path d="M13 28h22a7 7 0 0 0 1.4-13.8A9.5 9.5 0 0 0 18.2 12 7 7 0 0 0 13 28z" fill="#e8eef5" stroke="' + ink + '"/>' +
@@ -217,26 +480,23 @@
         '<line x1="33" y1="33" x2="30" y2="41" stroke="' + rain + '"/>' +
         '</svg>';
     }
-    // Thunderstorm (65)
     if (c === 65) {
       return '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
         '<path d="M13 26h22a7 7 0 0 0 1.4-13.8A9.5 9.5 0 0 0 18.2 10 7 7 0 0 0 13 26z" fill="#e8eef5" stroke="' + ink + '"/>' +
         '<polygon points="24,26 18,36 23,36 21,44 31,32 25,32" fill="#b8422b" stroke="none"/>' +
         '</svg>';
     }
-    // Moon / Night fine (70-77)
     if (c >= 70 && c <= 77) {
       return '<svg viewBox="0 0 48 48" fill="none">' +
         '<path d="M31 11A13 13 0 1 0 37 33 10.5 10.5 0 0 1 31 11z" fill="' + ink + '"/>' +
         '</svg>';
     }
-    // Default Cloudy
     return '<svg viewBox="0 0 48 48" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M12 34h24a7.5 7.5 0 0 0 1.5-14.8A10 10 0 0 0 18.3 16.5 7.5 7.5 0 0 0 12 34z" fill="#e8eef5"/>' +
       '</svg>';
   }
 
-  // ==================== WEATHER ====================
+  // ==================== PAGE 1: WEATHER ====================
   function loadWeather() {
     var uvText = '';
     var rainText = '';
@@ -340,30 +600,38 @@
     });
   }
 
-  // ==================== BUS ETA (CTB + KMB MERGED) ====================
-  function renderBusSkeleton() {
+  // ==================== PAGE 1: BUS ETA (DEFAULT + PINNED) ====================
+  function getAllBusRoutes() {
+    var all = [];
+    for (var i = 0; i < DEFAULT_BUS_ROUTES.length; i++) all.push(DEFAULT_BUS_ROUTES[i]);
+    var pinned = getPinnedBuses();
+    for (var j = 0; j < pinned.length; j++) all.push(pinned[j]);
+    return all;
+  }
+
+  function renderBusSkeleton(routes) {
     var html = '';
-    for (var i = 0; i < BUS_ROUTES.length; i++) {
-      var b = BUS_ROUTES[i];
-      var badgeCls = b.joint ? 'route-badge route-joint' : 'route-badge route-island';
-      var jointTag = b.joint ? '<span class="joint-pill">聯營</span>' : '';
+    for (var i = 0; i < routes.length; i++) {
+      var b = routes[i];
+      var isRed = b.joint || b.badgeColor === 'red';
+      var badgeCls = isRed ? 'route-badge route-joint' : 'route-badge route-island';
+      var tagHTML = b.joint
+        ? '<span class="joint-pill">聯營</span>'
+        : (b.custom ? '<span class="joint-pill">自訂</span>' : '');
       html +=
         '<tr class="bus-row">' +
           '<td class="bus-badge-cell"><span class="' + badgeCls + '">' + escapeHTML(b.route) + '</span></td>' +
           '<td class="bus-meta-cell">' +
-            '<div class="bus-dest">' + escapeHTML(b.dest) + jointTag + '</div>' +
+            '<div class="bus-dest">' + escapeHTML(b.dest) + tagHTML + '</div>' +
             '<div class="bus-stop">' + escapeHTML(b.stopName) + '</div>' +
           '</td>' +
-          '<td class="bus-etas-cell" id="' + b.id + '"><span class="eta-empty">載入中...</span></td>' +
+          '<td class="bus-etas-cell" id="' + escapeHTML(b.id) + '"><span class="eta-empty">載入中...</span></td>' +
         '</tr>';
     }
     document.getElementById('bus-tbody').innerHTML = html;
   }
 
-  function renderBusArrivalCell(busCfg, arrivals) {
-    var cell = document.getElementById(busCfg.id);
-    if (!cell) return;
-
+  function renderArrivalsHTML(arrivals, showCo) {
     arrivals.sort(function (a, b) { return a.etaMs - b.etaMs; });
     var unique = [];
     for (var i = 0; i < arrivals.length; i++) {
@@ -380,8 +648,7 @@
     }
 
     if (unique.length === 0) {
-      cell.innerHTML = '<span class="eta-empty">暫無班次</span>';
-      return;
+      return '<span class="eta-empty">暫無班次</span>';
     }
 
     var html = '';
@@ -389,28 +656,26 @@
       var item = unique[k];
       var minLabel = item.mins <= 0 ? '即將' : (item.mins + ' 分');
       var cls = k === 0 ? 'eta-chip eta-first' : 'eta-chip';
-      var coSuffix = busCfg.joint ? (' ' + item.co) : '';
+      var coSuffix = showCo ? (' ' + item.co) : '';
       html +=
         '<span class="' + cls + '">' +
           '<span class="eta-min">' + minLabel + '</span>' +
           '<span class="eta-clock">' + item.hhmm + coSuffix + '</span>' +
         '</span>';
     }
-    cell.innerHTML = html;
+    return html;
   }
 
-  function loadBusRoute(busCfg) {
-    var pending = busCfg.sources.length;
+  function fetchBusSources(sources, callback) {
+    var pending = sources.length;
     var collected = [];
 
     function onDone() {
       pending -= 1;
-      if (pending <= 0) {
-        renderBusArrivalCell(busCfg, collected);
-      }
+      if (pending <= 0) callback(collected);
     }
 
-    for (var s = 0; s < busCfg.sources.length; s++) {
+    for (var s = 0; s < sources.length; s++) {
       (function (src) {
         var url = src.type === 'ctb'
           ? 'https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/' + src.stopId + '/' + src.route
@@ -423,7 +688,8 @@
           var list = resp.data || [];
           for (var i = 0; i < list.length; i++) {
             var e = list[i];
-            if (e.dir !== src.dir || !e.eta) continue;
+            if (src.dir && e.dir !== src.dir) continue;
+            if (!e.eta) continue;
             var etaMs = parseISOTime(e.eta);
             if (isNaN(etaMs)) continue;
             var mins = Math.round((etaMs - refMs) / 60000);
@@ -440,22 +706,28 @@
         }, function () {
           onDone();
         });
-      })(busCfg.sources[s]);
+      })(sources[s]);
     }
   }
 
   function loadBuses() {
-    renderBusSkeleton();
-    for (var i = 0; i < BUS_ROUTES.length; i++) {
-      loadBusRoute(BUS_ROUTES[i]);
+    var routes = getAllBusRoutes();
+    renderBusSkeleton(routes);
+    for (var i = 0; i < routes.length; i++) {
+      (function (cfg) {
+        fetchBusSources(cfg.sources, function (arrivals) {
+          var cell = document.getElementById(cfg.id);
+          if (cell) {
+            cell.innerHTML = renderArrivalsHTML(arrivals, !!cfg.joint);
+          }
+        });
+      })(routes[i]);
     }
   }
 
-  // ==================== US MARKETS (INDEX BANNER + 3x2 GRID) ====================
+  // ==================== INLINE SVG LOGOS (STOCKS & CRYPTO) ====================
   function getStockLogoSVG(sym) {
-    // Crisp bespoke inline SVG medallions (32x32) — instant load on Kobo & iPad, zero external failures
     var logos = {
-      // SPDR S&P 500 ETF
       SPY: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
         '<rect width="32" height="32" fill="#136f3e"/>' +
         '<polyline points="5,22 11,17 16,19 23,11 27,13" fill="none" stroke="#8de0b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -463,7 +735,6 @@
         '<text x="16" y="28" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="7.5" font-weight="800" fill="#d9f5e5">500</text>' +
         '</svg>',
 
-      // Invesco Nasdaq 100 ETF
       QQQ: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
         '<rect width="32" height="32" fill="#0082c8"/>' +
         '<path d="M8 23 L13 9 H16.5 L11.5 23 Z" fill="#ffffff"/>' +
@@ -471,34 +742,29 @@
         '<path d="M13 9 L19 23 H15.5 L9.5 9 Z" fill="#ffffff" opacity="0.92"/>' +
         '</svg>',
 
-      // Apple
       AAPL: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
         '<rect width="32" height="32" fill="#1d1d1f"/>' +
         '<path d="M19.7 8.4c.7-.9 1.2-2.1 1.1-3.3-1 .1-2.3.7-3 1.6-.6.7-1.2 2-1 3.2 1.1.1 2.2-.6 2.9-1.5z" fill="#ffffff"/>' +
         '<path d="M23.2 17.5c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.7-2.8-.7-1.4 0-2.7.8-3.5 2.1-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4-.1 0-2.5-1-2.5-3.4z" fill="#ffffff"/>' +
         '</svg>',
 
-      // Tesla
       TSLA: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
         '<rect width="32" height="32" fill="#cc0000"/>' +
         '<path d="M6.5 9.8c3.2-1.4 6.5-1.8 9.5-1.8s6.3.4 9.5 1.8l-.8 1.6c-2.6-1-5.4-1.3-8.7-1.3s-6.1.3-8.7 1.3l-.8-1.6z" fill="#ffffff"/>' +
         '<path d="M8.8 12.6c2.2-.6 4.4-.9 6.2-.9l1 1.4 1-1.4c1.8 0 4 .3 6.2.9-.7 1-1.5 1.6-2.7 1.8-.9-.5-2-.7-3-.7L16 25.5l-1.5-11.8c-1 0-2.1.2-3 .7-1.2-.2-2-.8-2.7-1.8z" fill="#ffffff"/>' +
         '</svg>',
 
-      // Palantir
       PLTR: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
         '<rect width="32" height="32" fill="#111317"/>' +
         '<circle cx="16" cy="13" r="5.6" fill="none" stroke="#ffffff" stroke-width="2.5"/>' +
         '<path d="M8.5 21.5 L16 25.4 L23.5 21.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>' +
         '</svg>',
 
-      // CrowdStrike
       CRWD: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
         '<rect width="32" height="32" fill="#e01f26"/>' +
         '<path d="M6 12.5 L16.2 15.2 L26 9.5 L20.5 17.6 L25 20.8 L16 19.6 L11.5 24 L12.8 18.2 L6 12.5 Z" fill="#ffffff"/>' +
         '</svg>',
 
-      // JPMorgan Chase
       JPM: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
         '<rect width="32" height="32" fill="#0d4f96"/>' +
         '<polygon points="12.5,6 19.5,6 19.5,11 12.5,11" fill="#ffffff"/>' +
@@ -511,22 +777,93 @@
         '<polygon points="6,19.5 11,21 12.5,26 12.5,21" fill="#9bc5f2"/>' +
         '</svg>',
 
-      // Visa
       V: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
         '<rect width="32" height="32" fill="#1a1f71"/>' +
         '<polygon points="7.5,9.5 12.5,9.5 14,13 9.5,11.2" fill="#f7b600"/>' +
         '<polygon points="10.2,9.5 14.2,9.5 17.1,19.5 21.4,9.5 25.2,9.5 18.7,23.5 14.8,23.5" fill="#ffffff"/>' +
+        '</svg>',
+
+      NVDA: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#76b900"/>' +
+        '<path d="M7 16c2.5-4.5 7-6.5 12.5-5.5-2.5 1.5-4.5 3.5-5 5.5 2 2 5 2.5 8 1-2.5 4-7 5.5-12 4C8.5 20.2 7 18.2 7 16z" fill="#ffffff"/>' +
+        '<circle cx="17.5" cy="15.5" r="2.2" fill="#76b900"/>' +
+        '</svg>',
+
+      MSFT: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#2b2f36"/>' +
+        '<rect x="7" y="7" width="8" height="8" fill="#f25022"/>' +
+        '<rect x="17" y="7" width="8" height="8" fill="#7fba00"/>' +
+        '<rect x="7" y="17" width="8" height="8" fill="#00a4ef"/>' +
+        '<rect x="17" y="17" width="8" height="8" fill="#ffb900"/>' +
+        '</svg>',
+
+      GOOGL: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#ffffff" stroke="#d5cfc3"/>' +
+        '<text x="16" y="22.5" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="19" font-weight="800" fill="#4285f4">G</text>' +
+        '</svg>',
+
+      META: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#0668e1"/>' +
+        '<path d="M7 19c0-4 2.5-8 5-8 2 0 3.2 2 4 4 .8-2 2-4 4-4 2.5 0 5 4 5 8 0 2.5-1.5 4-3.5 4-2 0-3.5-2-5.5-5-2 3-3.5 5-5.5 5C8.5 23 7 21.5 7 19z" fill="none" stroke="#ffffff" stroke-width="2.5"/>' +
+        '</svg>',
+
+      AMZN: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#232f3e"/>' +
+        '<text x="16" y="19" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="15" font-weight="800" fill="#ffffff">a</text>' +
+        '<path d="M8 22.5c4.5 2.5 11.5 2.5 16 0" fill="none" stroke="#ff9900" stroke-width="2.4" stroke-linecap="round"/>' +
+        '</svg>',
+
+      BTC: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#f7931a"/>' +
+        '<text x="16" y="22" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="18" font-weight="800" fill="#ffffff">₿</text>' +
+        '</svg>',
+
+      ETH: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#627eea"/>' +
+        '<polygon points="16,5 9.5,16 16,19.5 22.5,16" fill="#ffffff"/>' +
+        '<polygon points="16,27 9.5,18 16,21.5 22.5,18" fill="#d0dbfb"/>' +
+        '</svg>',
+
+      SOL: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#14181f"/>' +
+        '<polygon points="9,10 24,10 22,13 7,13" fill="#14f195"/>' +
+        '<polygon points="7,15 22,15 24,18 9,18" fill="#5ce1e6"/>' +
+        '<polygon points="9,20 24,20 22,23 7,23" fill="#9945ff"/>' +
+        '</svg>',
+
+      XRP: '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="32" height="32" fill="#23292f"/>' +
+        '<path d="M8 9l5.5 5.2c1.4 1.3 3.6 1.3 5 0L24 9" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M8 23l5.5-5.2c1.4-1.3 3.6-1.3 5 0L24 23" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>' +
         '</svg>'
     };
-    return logos[sym] ||
-      '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
-        '<rect width="32" height="32" fill="#1e3a5f"/>' +
-        '<text x="16" y="20" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="800" fill="#fff">' + escapeHTML(sym.charAt(0)) + '</text>' +
+    if (logos[sym]) return logos[sym];
+    var palette = ['#1e3a5f', '#1e6b45', '#b8422b', '#4a3b69', '#2b5f8f', '#8c5319'];
+    var code = sym.charCodeAt(0) + (sym.length > 1 ? sym.charCodeAt(1) : 0);
+    var bg = palette[code % palette.length];
+    var lbl = sym.length > 3 ? sym.substring(0, 3) : sym;
+    return '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="32" height="32" fill="' + bg + '"/>' +
+      '<text x="16" y="20" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="' + (lbl.length > 2 ? '9.5' : '12') + '" font-weight="800" fill="#ffffff">' + escapeHTML(lbl) + '</text>' +
       '</svg>';
   }
 
-  function renderMarketSkeleton() {
-    // Tier A: Index banners
+  // ==================== PAGE 1: US MARKETS (DEFAULT + PINNED) ====================
+  function getAllEquityStocks() {
+    var all = [];
+    for (var i = 0; i < DEFAULT_EQUITY_STOCKS.length; i++) all.push(DEFAULT_EQUITY_STOCKS[i]);
+    var pinned = getPinnedStocks();
+    for (var j = 0; j < pinned.length; j++) {
+      var exists = false;
+      for (var k = 0; k < all.length; k++) {
+        if (all[k].sym === pinned[j].sym) { exists = true; break; }
+      }
+      if (!exists) all.push(pinned[j]);
+    }
+    return all;
+  }
+
+  function renderMarketSkeleton(equities) {
     var idxHTML = '';
     for (var i = 0; i < INDEX_STOCKS.length; i++) {
       var idx = INDEX_STOCKS[i];
@@ -551,13 +888,13 @@
     }
     document.getElementById('index-strip').innerHTML = idxHTML;
 
-    // Tier B: 3x2 Equity cards
     var eqHTML = '';
-    for (var r = 0; r < EQUITY_STOCKS.length; r += 3) {
+    for (var r = 0; r < equities.length; r += 3) {
       eqHTML += '<tr>';
       for (var c = 0; c < 3; c++) {
-        var st = EQUITY_STOCKS[r + c];
+        var st = equities[r + c];
         if (st) {
+          var safeId = st.sym.replace(/[^A-Za-z0-9]/g, '_');
           eqHTML +=
             '<td class="equity-card">' +
               '<div class="eq-top">' +
@@ -571,16 +908,16 @@
                   '</div>' +
                 '</div>' +
                 '<div class="eq-badge-wrap">' +
-                  '<span class="eq-chg flat" id="sc-' + st.sym + '">--</span>' +
+                  '<span class="eq-chg flat" id="sc-' + safeId + '">--</span>' +
                 '</div>' +
               '</div>' +
               '<div class="eq-bottom">' +
-                '<span class="eq-price" id="sp-' + st.sym + '">--</span>' +
-                '<span class="eq-delta" id="sd-' + st.sym + '">--</span>' +
+                '<span class="eq-price" id="sp-' + safeId + '">--</span>' +
+                '<span class="eq-delta" id="sd-' + safeId + '">--</span>' +
               '</div>' +
             '</td>';
         } else {
-          eqHTML += '<td class="equity-card"></td>';
+          eqHTML += '<td class="equity-card" style="visibility:hidden;"></td>';
         }
       }
       eqHTML += '</tr>';
@@ -589,11 +926,12 @@
   }
 
   function fetchQuote(stock, isIndex) {
-    var url = 'https://finnhub.io/api/v1/quote?symbol=' + stock.sym + '&token=' + FINNHUB_KEY;
+    var safeId = stock.sym.replace(/[^A-Za-z0-9]/g, '_');
+    var url = 'https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(stock.sym) + '&token=' + FINNHUB_KEY;
     getJSON(url, function (data) {
-      var priceEl = document.getElementById('sp-' + stock.sym);
-      var chgEl = document.getElementById('sc-' + stock.sym);
-      var deltaEl = document.getElementById('sd-' + stock.sym);
+      var priceEl = document.getElementById('sp-' + safeId);
+      var chgEl = document.getElementById('sc-' + safeId);
+      var deltaEl = document.getElementById('sd-' + safeId);
       if (!priceEl || !chgEl) return;
 
       if (data && typeof data.c === 'number' && data.c > 0) {
@@ -615,33 +953,874 @@
           chgEl.innerHTML = '0.00%';
         }
 
-        if (deltaEl) {
-          deltaEl.innerHTML = dStr;
-        }
+        if (deltaEl) deltaEl.innerHTML = dStr;
       } else {
         priceEl.innerHTML = 'N/A';
         chgEl.innerHTML = '--';
       }
     }, function () {
-      var priceEl = document.getElementById('sp-' + stock.sym);
+      var priceEl = document.getElementById('sp-' + safeId);
       if (priceEl) priceEl.innerHTML = 'ERR';
     });
   }
 
   function loadMarkets() {
-    renderMarketSkeleton();
-    for (var i = 0; i < INDEX_STOCKS.length; i++) {
-      fetchQuote(INDEX_STOCKS[i], true);
+    var equities = getAllEquityStocks();
+    renderMarketSkeleton(equities);
+    for (var i = 0; i < INDEX_STOCKS.length; i++) fetchQuote(INDEX_STOCKS[i], true);
+    for (var j = 0; j < equities.length; j++) fetchQuote(equities[j], false);
+  }
+
+  // ==================== PAGE 2: AD-HOC STOCK SEARCH & PINNING ====================
+  function renderPinnedStocksBar() {
+    var bar = document.getElementById('pinned-stocks-bar');
+    var list = getPinnedStocks();
+    if (!list.length) {
+      bar.innerHTML = '';
+      return;
     }
-    for (var j = 0; j < EQUITY_STOCKS.length; j++) {
-      fetchQuote(EQUITY_STOCKS[j], false);
+    var html = '已釘選到首頁：';
+    for (var i = 0; i < list.length; i++) {
+      html += '<span class="pinned-chip">' + escapeHTML(list[i].sym) +
+        '<span class="pinned-x" data-unpin-stock="' + escapeHTML(list[i].sym) + '">×</span></span>';
+    }
+    bar.innerHTML = html;
+
+    var xs = bar.getElementsByTagName('span');
+    for (var j = 0; j < xs.length; j++) {
+      var sym = xs[j].getAttribute('data-unpin-stock');
+      if (sym) {
+        (function (s) {
+          xs[j].onclick = function () {
+            togglePinStock(s, s);
+          };
+        })(sym);
+      }
     }
   }
 
-  // ==================== INIT ====================
+  function togglePinStock(sym, name) {
+    var list = getPinnedStocks();
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].sym === sym) { idx = i; break; }
+    }
+    if (idx >= 0) {
+      list.splice(idx, 1);
+    } else {
+      list.push({ sym: sym, name: name || sym });
+    }
+    savePinnedStocks(list);
+    renderPinnedStocksBar();
+    loadMarkets();
+    if (lastSearchedStock && lastSearchedStock.sym === sym) {
+      renderStockLookupCard(lastSearchedStock.sym, lastSearchedStock.name, lastSearchedStock.data);
+    }
+  }
+
+  function renderStockLookupCard(sym, name, data) {
+    var box = document.getElementById('stock-lookup-result');
+    var dp = typeof data.dp === 'number' ? data.dp : 0;
+    var dVal = typeof data.d === 'number' ? data.d : 0;
+    var dStr = (dVal >= 0 ? '+$' : '-$') + Math.abs(dVal).toFixed(2);
+    var chgCls = dp > 0.004 ? 'eq-chg up' : (dp < -0.004 ? 'eq-chg down' : 'eq-chg flat');
+    var chgTxt = dp > 0.004 ? ('▲ +' + dp.toFixed(2) + '%') : (dp < -0.004 ? ('▼ ' + dp.toFixed(2) + '%') : '0.00%');
+    var pinned = isStockPinned(sym);
+
+    box.innerHTML =
+      '<div class="lookup-stock-head">' +
+        '<div class="lookup-stock-left">' +
+          '<div class="ticker-head">' +
+            '<div class="ticker-logo-cell"><span class="ticker-logo index-logo">' + getStockLogoSVG(sym) + '</span></div>' +
+            '<div class="ticker-text-cell">' +
+              '<div class="eq-sym" style="font-size:18px;">' + escapeHTML(sym) + '</div>' +
+              '<div class="eq-name" style="font-size:11px;">' + escapeHTML(name) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lookup-stock-right">' +
+          '<span class="lookup-big-price">$' + data.c.toFixed(2) + '</span>' +
+          '<span class="' + chgCls + '">' + chgTxt + ' (' + dStr + ')</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="lookup-stats-grid">' +
+        '<div class="lookup-stat"><span class="lookup-stat-lbl">開市 Open</span><span class="lookup-stat-val">$' + (data.o || 0).toFixed(2) + '</span></div>' +
+        '<div class="lookup-stat"><span class="lookup-stat-lbl">日高 High</span><span class="lookup-stat-val">$' + (data.h || 0).toFixed(2) + '</span></div>' +
+        '<div class="lookup-stat"><span class="lookup-stat-lbl">日低 Low</span><span class="lookup-stat-val">$' + (data.l || 0).toFixed(2) + '</span></div>' +
+        '<div class="lookup-stat"><span class="lookup-stat-lbl">前收 Prev</span><span class="lookup-stat-val">$' + (data.pc || 0).toFixed(2) + '</span></div>' +
+      '</div>' +
+      '<div>' +
+        '<button type="button" class="action-btn ' + (pinned ? 'unpin-btn' : 'primary pin-btn') + '" id="stock-pin-action">' +
+          (pinned ? '✓ 已釘選於首頁（點擊移除）' : '＋ 釘選到首頁美股名單') +
+        '</button>' +
+      '</div>';
+
+    document.getElementById('stock-pin-action').onclick = function () {
+      togglePinStock(sym, name);
+    };
+  }
+
+  function lookupStock(rawSym) {
+    var sym = (rawSym || '').replace(/^\s+|\s+$/g, '').toUpperCase();
+    if (!sym) return;
+    document.getElementById('stock-search-input').value = sym;
+    var box = document.getElementById('stock-lookup-result');
+    box.innerHTML = '<div class="lookup-placeholder">正在查詢 ' + escapeHTML(sym) + ' 即時報價...</div>';
+
+    var quoteUrl = 'https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(sym) + '&token=' + FINNHUB_KEY;
+    getJSON(quoteUrl, function (data) {
+      if (!data || typeof data.c !== 'number' || data.c <= 0) {
+        box.innerHTML = '<div class="lookup-placeholder">找不到「' + escapeHTML(sym) + '」嘅美股即時報價，請確認股票代號（例如 NVDA、MSFT、META）。</div>';
+        return;
+      }
+      var friendlyNames = {
+        NVDA: 'NVIDIA', MSFT: 'Microsoft', META: 'Meta Platforms', GOOGL: 'Alphabet',
+        AMZN: 'Amazon', AMD: 'AMD', 'BRK.B': 'Berkshire Hathaway', AAPL: 'Apple',
+        TSLA: 'Tesla', PLTR: 'Palantir', CRWD: 'CrowdStrike', JPM: 'JPMorgan', V: 'Visa'
+      };
+      var displayName = friendlyNames[sym] || 'US Equity';
+      lastSearchedStock = { sym: sym, name: displayName, data: data };
+      renderStockLookupCard(sym, displayName, data);
+    }, function () {
+      box.innerHTML = '<div class="lookup-placeholder">查詢失敗，請稍後再試。</div>';
+    });
+  }
+
+  // ==================== PAGE 2: AD-HOC HK BUS LOOKUP & PINNING ====================
+  function renderPinnedBusesBar() {
+    var bar = document.getElementById('pinned-buses-bar');
+    var list = getPinnedBuses();
+    if (!list.length) {
+      bar.innerHTML = '';
+      return;
+    }
+    var html = '已釘選巴士站：';
+    for (var i = 0; i < list.length; i++) {
+      html += '<span class="pinned-chip">' + escapeHTML(list[i].route + ' ' + list[i].stopName) +
+        '<span class="pinned-x" data-unpin-bus="' + escapeHTML(list[i].id) + '">×</span></span>';
+    }
+    bar.innerHTML = html;
+
+    var xs = bar.getElementsByTagName('span');
+    for (var j = 0; j < xs.length; j++) {
+      var bid = xs[j].getAttribute('data-unpin-bus');
+      if (bid) {
+        (function (id) {
+          xs[j].onclick = function () {
+            removePinnedBus(id);
+          };
+        })(bid);
+      }
+    }
+  }
+
+  function removePinnedBus(id) {
+    var list = getPinnedBuses();
+    var next = [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id !== id) next.push(list[i]);
+    }
+    savePinnedBuses(next);
+    renderPinnedBusesBar();
+    loadBuses();
+    if (busLookupState.selectedStopId) loadSelectedBusStopETA();
+  }
+
+  function togglePinCurrentBus() {
+    var st = busLookupState;
+    if (!st.route || !st.selectedStopId) return;
+    var dirCode = st.dir === 'outbound' ? 'O' : 'I';
+    var id = 'custom-' + st.co + '-' + st.route + '-' + st.selectedStopId + '-' + dirCode;
+    if (isBusPinned(id)) {
+      removePinnedBus(id);
+      return;
+    }
+    var list = getPinnedBuses();
+    list.push({
+      id: id,
+      route: st.route,
+      dest: st.destName ? ('往' + st.destName) : (st.dir === 'outbound' ? '去程' : '回程'),
+      stopName: st.selectedStopName || ('車站 ' + st.selectedStopId),
+      joint: false,
+      custom: true,
+      badgeColor: st.co === 'kmb' ? 'red' : 'blue',
+      sources: [
+        { co: st.co === 'kmb' ? '九' : '城', type: st.co, stopId: st.selectedStopId, route: st.route, dir: dirCode }
+      ]
+    });
+    savePinnedBuses(list);
+    renderPinnedBusesBar();
+    loadBuses();
+    loadSelectedBusStopETA();
+  }
+
+  function loadSelectedBusStopETA() {
+    var st = busLookupState;
+    var box = document.getElementById('bus-lookup-result');
+    if (!st.selectedStopId) return;
+
+    var dirCode = st.dir === 'outbound' ? 'O' : 'I';
+    var customId = 'custom-' + st.co + '-' + st.route + '-' + st.selectedStopId + '-' + dirCode;
+    var coLabel = st.co === 'kmb' ? '九巴 KMB' : '城巴 CTB';
+    box.innerHTML = '<div class="lookup-placeholder">正在讀取 ' + escapeHTML(st.route + ' · ' + st.selectedStopName) + ' 實時到站時間...</div>';
+
+    fetchBusSources([{ co: st.co === 'kmb' ? '九' : '城', type: st.co, stopId: st.selectedStopId, route: st.route, dir: dirCode }], function (arrivals) {
+      var pinned = isBusPinned(customId);
+      var badgeCls = st.co === 'kmb' ? 'route-badge route-joint' : 'route-badge route-island';
+      box.innerHTML =
+        '<div class="lookup-stock-head">' +
+          '<div class="lookup-stock-left">' +
+            '<span class="' + badgeCls + '" style="margin-right:10px;vertical-align:middle;">' + escapeHTML(st.route) + '</span>' +
+            '<span style="display:inline-block;vertical-align:middle;">' +
+              '<div class="bus-dest">' + escapeHTML(st.destName ? ('往' + st.destName) : coLabel) + '</div>' +
+              '<div class="bus-stop">' + escapeHTML(st.selectedStopName + ' · ' + coLabel) + '</div>' +
+            '</span>' +
+          '</div>' +
+          '<div class="lookup-stock-right">' + renderArrivalsHTML(arrivals, false) + '</div>' +
+        '</div>' +
+        '<div>' +
+          '<button type="button" class="action-btn ' + (pinned ? 'unpin-btn' : 'primary pin-btn') + '" id="bus-pin-action">' +
+            (pinned ? '✓ 已釘選於首頁（點擊移除）' : '＋ 釘選此站到首頁巴士看板') +
+          '</button>' +
+        '</div>';
+
+      document.getElementById('bus-pin-action').onclick = togglePinCurrentBus;
+    });
+  }
+
+  function loadBusStopsForDirection() {
+    var st = busLookupState;
+    var box = document.getElementById('bus-lookup-result');
+    var picker = document.getElementById('bus-stop-picker');
+    var sel = document.getElementById('bus-stop-select');
+    picker.style.display = 'none';
+    box.innerHTML = '<div class="lookup-placeholder">正在載入 ' + escapeHTML(st.route) + ' 沿途車站...</div>';
+
+    // Load route meta (origin / dest)
+    var metaUrl = st.co === 'ctb'
+      ? 'https://rt.data.gov.hk/v2/transport/citybus/route/CTB/' + encodeURIComponent(st.route)
+      : 'https://data.etabus.gov.hk/v1/transport/kmb/route/' + encodeURIComponent(st.route) + '/' + st.dir + '/1';
+
+    getJSON(metaUrl, function (meta) {
+      if (meta && meta.data) {
+        if (st.co === 'ctb') {
+          var oName = meta.data.orig_tc || '';
+          var dName = meta.data.dest_tc || '';
+          document.getElementById('bus-dir-out').innerHTML = dName ? ('往 ' + escapeHTML(dName)) : '去程';
+          document.getElementById('bus-dir-in').innerHTML = oName ? ('往 ' + escapeHTML(oName)) : '回程';
+          st.destName = st.dir === 'outbound' ? dName : oName;
+        } else {
+          var kDest = meta.data.dest_tc || '';
+          st.destName = kDest;
+          if (st.dir === 'outbound' && kDest) {
+            document.getElementById('bus-dir-out').innerHTML = '往 ' + escapeHTML(kDest);
+          } else if (st.dir === 'inbound' && kDest) {
+            document.getElementById('bus-dir-in').innerHTML = '往 ' + escapeHTML(kDest);
+          }
+        }
+      }
+    });
+
+    // Load stop sequence
+    var stopsUrl = st.co === 'ctb'
+      ? 'https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/' + encodeURIComponent(st.route) + '/' + st.dir
+      : 'https://data.etabus.gov.hk/v1/transport/kmb/route-stop/' + encodeURIComponent(st.route) + '/' + st.dir + '/1';
+
+    getJSON(stopsUrl, function (resp) {
+      var list = resp && resp.data ? resp.data : [];
+      if (!list.length) {
+        box.innerHTML = '<div class="lookup-placeholder">找不到「' + escapeHTML(st.route) + '」（' + (st.co === 'kmb' ? '九巴' : '城巴') + ' / ' + (st.dir === 'outbound' ? '去程' : '回程') + '）車站資料，可嘗試切換城巴／九巴或另一個方向。</div>';
+        return;
+      }
+
+      st.stops = list;
+      sel.innerHTML = '';
+      for (var i = 0; i < list.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = list[i].stop;
+        opt.text = (i + 1) + '. 載入站名中 (' + list[i].stop + ')';
+        sel.appendChild(opt);
+      }
+      picker.style.display = 'block';
+      st.selectedStopId = list[0].stop;
+      st.selectedStopName = '第 1 站';
+
+      // Resolve human-readable stop names asynchronously
+      for (var j = 0; j < list.length; j++) {
+        (function (idx, stopId) {
+          var sUrl = st.co === 'ctb'
+            ? 'https://rt.data.gov.hk/v2/transport/citybus/stop/' + stopId
+            : 'https://data.etabus.gov.hk/v1/transport/kmb/stop/' + stopId;
+          getJSON(sUrl, function (sResp) {
+            var nm = sResp && sResp.data && sResp.data.name_tc ? sResp.data.name_tc : stopId;
+            if (sel.options[idx]) {
+              sel.options[idx].text = (idx + 1) + '. ' + nm;
+            }
+            if (idx === sel.selectedIndex) {
+              st.selectedStopName = nm;
+              loadSelectedBusStopETA();
+            }
+          });
+        })(j, list[j].stop);
+      }
+
+      loadSelectedBusStopETA();
+    }, function () {
+      box.innerHTML = '<div class="lookup-placeholder">無法連接巴士 API，請稍後再試。</div>';
+    });
+  }
+
+  function lookupBusRoute(co, rawRoute) {
+    var r = (rawRoute || '').replace(/^\s+|\s+$/g, '').toUpperCase();
+    if (!r) return;
+    busLookupState.co = co;
+    busLookupState.route = r;
+    busLookupState.dir = 'outbound';
+    busLookupState.destName = '';
+
+    document.getElementById('bus-route-input').value = r;
+    var segBtns = document.getElementById('bus-co-group').getElementsByTagName('button');
+    for (var i = 0; i < segBtns.length; i++) {
+      segBtns[i].className = segBtns[i].getAttribute('data-co') === co ? 'seg-btn active' : 'seg-btn';
+    }
+
+    document.getElementById('bus-dir-row').style.display = 'block';
+    document.getElementById('bus-dir-out').className = 'dir-tab active';
+    document.getElementById('bus-dir-in').className = 'dir-tab';
+    document.getElementById('bus-dir-out').innerHTML = '去程方向';
+    document.getElementById('bus-dir-in').innerHTML = '回程方向';
+    loadBusStopsForDirection();
+  }
+
+  function initInteractiveSearch() {
+    // Stock form
+    document.getElementById('stock-search-form').onsubmit = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      lookupStock(document.getElementById('stock-search-input').value);
+      return false;
+    };
+
+    var sPills = document.getElementById('stock-quick-pills').getElementsByTagName('button');
+    for (var i = 0; i < sPills.length; i++) {
+      (function (btn) {
+        btn.onclick = function () {
+          lookupStock(btn.getAttribute('data-sym'));
+        };
+      })(sPills[i]);
+    }
+    renderPinnedStocksBar();
+
+    // Bus operator toggle
+    var segBtns = document.getElementById('bus-co-group').getElementsByTagName('button');
+    for (var b = 0; b < segBtns.length; b++) {
+      (function (btn) {
+        btn.onclick = function () {
+          busLookupState.co = btn.getAttribute('data-co');
+          for (var k = 0; k < segBtns.length; k++) {
+            segBtns[k].className = segBtns[k] === btn ? 'seg-btn active' : 'seg-btn';
+          }
+          if (busLookupState.route) loadBusStopsForDirection();
+        };
+      })(segBtns[b]);
+    }
+
+    // Bus form
+    document.getElementById('bus-search-form').onsubmit = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      lookupBusRoute(busLookupState.co, document.getElementById('bus-route-input').value);
+      return false;
+    };
+
+    var bPills = document.getElementById('bus-quick-pills').getElementsByTagName('button');
+    for (var p = 0; p < bPills.length; p++) {
+      (function (btn) {
+        btn.onclick = function () {
+          lookupBusRoute(btn.getAttribute('data-co'), btn.getAttribute('data-route'));
+        };
+      })(bPills[p]);
+    }
+
+    document.getElementById('bus-dir-out').onclick = function () {
+      busLookupState.dir = 'outbound';
+      document.getElementById('bus-dir-out').className = 'dir-tab active';
+      document.getElementById('bus-dir-in').className = 'dir-tab';
+      loadBusStopsForDirection();
+    };
+    document.getElementById('bus-dir-in').onclick = function () {
+      busLookupState.dir = 'inbound';
+      document.getElementById('bus-dir-in').className = 'dir-tab active';
+      document.getElementById('bus-dir-out').className = 'dir-tab';
+      loadBusStopsForDirection();
+    };
+
+    document.getElementById('bus-stop-select').onchange = function () {
+      var sel = this;
+      busLookupState.selectedStopId = sel.value;
+      var txt = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
+      busLookupState.selectedStopName = txt.replace(/^\d+\.\s*/, '');
+      loadSelectedBusStopETA();
+    };
+
+    renderPinnedBusesBar();
+  }
+
+  // ==================== PAGE 3: FX & CRYPTO ====================
+  function updateFXCalculator() {
+    var out = document.getElementById('fx-calc-out');
+    if (!fxRatesFromHKD) {
+      out.innerHTML = '--';
+      return;
+    }
+    var amt = parseFloat(document.getElementById('fx-amount-input').value);
+    var ccy = document.getElementById('fx-ccy-select').value;
+    if (isNaN(amt) || amt < 0) {
+      out.innerHTML = '--';
+      return;
+    }
+    if (ccy === 'HKD') {
+      var jpy = amt * (fxRatesFromHKD.JPY || 0);
+      var usd = amt * (fxRatesFromHKD.USD || 0);
+      out.innerHTML = '¥' + formatNumber(jpy, 0) + ' JPY ｜ US$' + formatNumber(usd, 2);
+    } else {
+      var rate = fxRatesFromHKD[ccy];
+      var hkd = rate ? (amt / rate) : 0;
+      out.innerHTML = 'HK$ ' + formatNumber(hkd, 2);
+    }
+  }
+
+  function loadFX() {
+    getJSON('https://open.er-api.com/v6/latest/HKD', function (data) {
+      if (!data || !data.rates) return;
+      fxLoaded = true;
+      fxRatesFromHKD = data.rates;
+
+      var html = '';
+      for (var r = 0; r < FX_LIST.length; r += 3) {
+        html += '<tr>';
+        for (var c = 0; c < 3; c++) {
+          var fx = FX_LIST[r + c];
+          var rate = data.rates[fx.code];
+          var mainStr = '--';
+          var subStr = '--';
+          if (rate) {
+            if (fx.mode === 'per100') {
+              mainStr = 'HK$ ' + (100 / rate).toFixed(2);
+              subStr = '每 100 ' + fx.code + ' ｜ HK$1 = ' + fx.sym + rate.toFixed(2);
+            } else if (fx.mode === 'hkdTo') {
+              mainStr = fx.sym + ' ' + rate.toFixed(2);
+              subStr = '每 1 HKD ｜ 100 ' + fx.code + ' = HK$' + (100 / rate).toFixed(2);
+            } else {
+              mainStr = 'HK$ ' + (1 / rate).toFixed(3);
+              subStr = '每 1 ' + fx.code + ' ｜ HK$100 = ' + fx.sym + (100 * rate).toFixed(2);
+            }
+          }
+          html +=
+            '<td class="fx-card">' +
+              '<div class="fx-top">' +
+                '<span class="fx-code"><span class="fx-flag">' + fx.flag + '</span>' + fx.code + '</span>' +
+                '<span class="fx-cname">' + fx.name + '</span>' +
+              '</div>' +
+              '<div class="fx-main-rate">' + mainStr + '</div>' +
+              '<div class="fx-sub-rate">' + subStr + '</div>' +
+            '</td>';
+        }
+        html += '</tr>';
+      }
+      document.getElementById('fx-tbody').innerHTML = html;
+      updateFXCalculator();
+    }, function () {
+      document.getElementById('fx-tbody').innerHTML = '<tr><td colspan="3" class="eta-empty">外匯匯率暫時未能載入</td></tr>';
+    });
+  }
+
+  function renderCryptoSkeleton() {
+    var html = '';
+    for (var r = 0; r < CRYPTO_LIST.length; r += 2) {
+      html += '<tr>';
+      for (var c = 0; c < 2; c++) {
+        var cr = CRYPTO_LIST[r + c];
+        html +=
+          '<td class="crypto-card">' +
+            '<div class="eq-top">' +
+              '<div class="eq-sym-wrap">' +
+                '<div class="ticker-head">' +
+                  '<div class="ticker-logo-cell"><span class="ticker-logo index-logo">' + getStockLogoSVG(cr.sym) + '</span></div>' +
+                  '<div class="ticker-text-cell">' +
+                    '<span class="eq-sym" style="font-size:17px;">' + cr.sym + '</span>' +
+                    '<span class="eq-name">' + cr.name + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="eq-badge-wrap">' +
+                '<span class="eq-chg flat" id="cc-' + cr.sym + '">--</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="eq-bottom">' +
+              '<span class="eq-price" id="cp-' + cr.sym + '">--</span>' +
+              '<span class="eq-delta" id="cd-' + cr.sym + '">--</span>' +
+            '</div>' +
+            '<div class="crypto-hl" id="chl-' + cr.sym + '">24H 高/低：--</div>' +
+          '</td>';
+      }
+      html += '</tr>';
+    }
+    document.getElementById('crypto-tbody').innerHTML = html;
+  }
+
+  function loadCrypto() {
+    renderCryptoSkeleton();
+    cryptoLoaded = true;
+    for (var i = 0; i < CRYPTO_LIST.length; i++) {
+      (function (cr) {
+        var productId = cr.sym + '-USD';
+        var url = 'https://api.exchange.coinbase.com/products/' + productId + '/stats';
+        getJSON(url, function (d) {
+          var pEl = document.getElementById('cp-' + cr.sym);
+          var cEl = document.getElementById('cc-' + cr.sym);
+          var dEl = document.getElementById('cd-' + cr.sym);
+          var hlEl = document.getElementById('chl-' + cr.sym);
+          if (!pEl || !d || !d.last) return;
+
+          var price = parseFloat(d.last);
+          var open = parseFloat(d.open || d.last);
+          var chg = price - open;
+          var pct = open > 0 ? ((chg / open) * 100) : 0;
+          var hi = parseFloat(d.high || d.last);
+          var lo = parseFloat(d.low || d.last);
+          var dec = price >= 100 ? 2 : 4;
+
+          pEl.innerHTML = '$' + formatNumber(price, dec);
+          if (pct > 0.004) {
+            cEl.className = 'eq-chg up';
+            cEl.innerHTML = '▲ +' + pct.toFixed(2) + '%';
+          } else if (pct < -0.004) {
+            cEl.className = 'eq-chg down';
+            cEl.innerHTML = '▼ ' + pct.toFixed(2) + '%';
+          } else {
+            cEl.className = 'eq-chg flat';
+            cEl.innerHTML = '0.00%';
+          }
+          dEl.innerHTML = (chg >= 0 ? '+$' : '-$') + formatNumber(Math.abs(chg), dec);
+          hlEl.innerHTML = '24H 低 $' + formatNumber(lo, dec) + ' · 高 $' + formatNumber(hi, dec);
+        });
+      })(CRYPTO_LIST[i]);
+    }
+  }
+
+  // ==================== PAGE 4: VARIFLIGHT (飛常準) FLIGHT TRACKER ====================
+  function buildFlightArcSVG(f) {
+    var prog = typeof f.progress === 'number' ? f.progress : 0.5;
+    if (prog < 0.05) prog = 0.05;
+    if (prog > 0.95) prog = 0.95;
+
+    // Quadratic Bezier curve from (55, 86) through control (340, 12) to (625, 86)
+    var x0 = 55, y0 = 86;
+    var cx = 340, cy = 12;
+    var x2 = 625, y2 = 86;
+    var t = prog;
+    var px = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x2;
+    var py = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y2;
+    var tx = 2 * (1 - t) * (cx - x0) + 2 * t * (x2 - cx);
+    var ty = 2 * (1 - t) * (cy - y0) + 2 * t * (y2 - cy);
+    var angle = Math.atan2(ty, tx) * 180 / Math.PI;
+
+    // Sub-bezier for flown solid blue segment
+    var qx1 = x0 + t * (cx - x0);
+    var qy1 = y0 + t * (cy - y0);
+
+    // Floating telemetry pill position (avoid edges)
+    var pillX = Math.max(95, Math.min(500, px - 58));
+    var pillY = Math.min(62, py + 12);
+    var speedStr = f.speedKmh > 0 ? (f.speedKmh + ' km/h') : '地面待命';
+    var altStr = f.altM > 0 ? (formatNumber(f.altM, 0) + ' m') : '0 m';
+
+    return '<svg viewBox="0 0 680 112" xmlns="http://www.w3.org/2000/svg">' +
+      // Subtle aviation map grid
+      '<line x1="20" y1="28" x2="660" y2="28" stroke="#d5e0ee" stroke-width="1"/>' +
+      '<line x1="20" y1="58" x2="660" y2="58" stroke="#d5e0ee" stroke-width="1"/>' +
+      '<line x1="20" y1="86" x2="660" y2="86" stroke="#c8d6e8" stroke-width="1"/>' +
+      '<line x1="170" y1="8" x2="170" y2="104" stroke="#dde6f2" stroke-width="1"/>' +
+      '<line x1="340" y1="8" x2="340" y2="104" stroke="#dde6f2" stroke-width="1"/>' +
+      '<line x1="510" y1="8" x2="510" y2="104" stroke="#dde6f2" stroke-width="1"/>' +
+      // Remaining dotted arc
+      '<path d="M ' + x0 + ' ' + y0 + ' Q ' + cx + ' ' + cy + ' ' + x2 + ' ' + y2 + '" fill="none" stroke="#85a8d8" stroke-width="2.4" stroke-dasharray="5,5"/>' +
+      // Flown solid blue arc
+      '<path d="M ' + x0 + ' ' + y0 + ' Q ' + qx1.toFixed(1) + ' ' + qy1.toFixed(1) + ' ' + px.toFixed(1) + ' ' + py.toFixed(1) + '" fill="none" stroke="#0b6ef6" stroke-width="3.2" stroke-linecap="round"/>' +
+      // Departure & Arrival dots + codes
+      '<circle cx="' + x0 + '" cy="' + y0 + '" r="5" fill="#0b6ef6" stroke="#ffffff" stroke-width="2"/>' +
+      '<text x="' + x0 + '" y="106" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="11" font-weight="800" fill="#161a20">' + escapeHTML(f.depCode) + '</text>' +
+      '<circle cx="' + x2 + '" cy="' + y2 + '" r="5" fill="#161a20" stroke="#ffffff" stroke-width="2"/>' +
+      '<text x="' + x2 + '" y="106" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="11" font-weight="800" fill="#161a20">' + escapeHTML(f.arrCode) + '</text>' +
+      // Plane vector rotated along flight trajectory
+      '<g transform="translate(' + px.toFixed(1) + ',' + py.toFixed(1) + ') rotate(' + angle.toFixed(1) + ')">' +
+        '<path d="M11 0 L-5 -7 L-2 -1.5 L-10 -3 L-10 3 L-2 1.5 L-5 7 Z" fill="#ffffff" stroke="#0b6ef6" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '</g>' +
+      // VariFlight floating dark telemetry pill (Speed + Altitude with crisp vector icons)
+      '<g transform="translate(' + pillX.toFixed(0) + ',' + pillY.toFixed(0) + ')">' +
+        '<rect x="0" y="0" width="128" height="40" rx="6" fill="#2c3442" opacity="0.94"/>' +
+        '<path d="M11 16 a5 5 0 0 1 10 0" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<line x1="16" y1="16" x2="19" y2="12.5" stroke="#7cc0ff" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<text x="27" y="17" font-family="-apple-system,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#ffffff">' + escapeHTML(speedStr) + '</text>' +
+        '<line x1="16" y1="24" x2="16" y2="34" stroke="#cbd7ea" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<polyline points="13.2,26.8 16,24 18.8,26.8" fill="none" stroke="#cbd7ea" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<polyline points="13.2,31.2 16,34 18.8,31.2" fill="none" stroke="#cbd7ea" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<text x="27" y="33" font-family="-apple-system,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#cbd7ea">' + escapeHTML(altStr) + '</text>' +
+      '</g>' +
+    '</svg>';
+  }
+
+  function renderFlightCard(f, isLive) {
+    var modePill = isLive
+      ? '<span class="vf-mode-pill live">● AirLabs 實時</span>'
+      : '<span class="vf-mode-pill">示範模式 · 可接 AirLabs 實時</span>';
+
+    var fr24Url = 'https://www.flightradar24.com/data/flights/' + encodeURIComponent(f.flt.toLowerCase());
+    var hkiaUrl = 'https://www.hongkongairport.com/tc/flights/departures/passenger.page';
+
+    document.getElementById('flight-card').innerHTML =
+      '<div class="vf-map-stage">' +
+        '<div class="vf-topbar">' +
+          '<div class="vf-airline-left">' +
+            '<span class="vf-airline-badge" style="background-color:' + escapeHTML(f.airlineColor || '#006564') + ';">' + escapeHTML(f.airline) + '</span>' +
+            '<span class="vf-flt-no">' + escapeHTML(f.flt) + '</span>' +
+            '<span class="vf-plane-tag">' + escapeHTML(f.aircraft || '客機') + '</span>' +
+          '</div>' +
+          '<div class="vf-topbar-right">' + modePill + '</div>' +
+        '</div>' +
+        '<div class="vf-arc-wrap">' + buildFlightArcSVG(f) + '</div>' +
+        '<div class="vf-status-banner">' +
+          '<div class="vf-status-left">' +
+            '<div class="vf-status-big">' + escapeHTML(f.statusBig) + '</div>' +
+            '<div class="vf-status-sub">' + escapeHTML(f.statusSub) + '</div>' +
+          '</div>' +
+          '<div class="vf-status-right">' +
+            '<div class="vf-eta-headline">' + escapeHTML(f.etaHeadline) + '</div>' +
+            '<div class="vf-eta-meta">全程 ' + escapeHTML(f.distKm) + ' km · 飛行時長 ' + escapeHTML(f.duration) + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="vf-body">' +
+        '<div class="vf-airports-row">' +
+          '<span class="vf-ap-dep">' + escapeHTML(f.depCode + ' ' + f.depCity + (f.depTerm ? ' ' + f.depTerm : '')) + '</span>' +
+          '<span class="vf-ap-arr">' + escapeHTML(f.arrCode + ' ' + f.arrCity + (f.arrTerm ? ' ' + f.arrTerm : '')) + '</span>' +
+        '</div>' +
+        '<div class="vf-times-row">' +
+          '<div class="vf-time-col">' +
+            '<span class="vf-time-label">' + escapeHTML(f.depLabel) + '</span>' +
+            '<span class="vf-time-big">' + escapeHTML(f.depActual) + '</span><span class="vf-tz">' + escapeHTML(f.depTz) + '</span>' +
+          '</div>' +
+          '<div class="vf-time-mid">✈</div>' +
+          '<div class="vf-time-col right">' +
+            '<span class="vf-time-label">' + escapeHTML(f.arrLabel) + '</span>' +
+            '<span class="vf-tz">' + escapeHTML(f.arrTz) + '</span><span class="vf-time-big">' + escapeHTML(f.arrEst) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="vf-sched-row">' +
+          '<div class="vf-sched-left">計劃 ' + escapeHTML(f.depSched) + '<br><span class="vf-push-tag">' + escapeHTML(f.pushNote) + '</span></div>' +
+          '<div class="vf-sched-right">計劃 ' + escapeHTML(f.arrSched) + '</div>' +
+        '</div>' +
+        '<table class="vf-tiles-table">' +
+          '<tbody>' +
+            '<tr>' +
+              '<td class="vf-tile"><div class="vf-tile-title">值機櫃台</div><div class="vf-tile-val' + (f.checkin === '待定' ? ' muted' : '') + '">' + escapeHTML(f.checkin) + '</div><div class="vf-tile-sub">' + escapeHTML(f.checkinSub) + '</div></td>' +
+              '<td class="vf-tile"><div class="vf-tile-title">登機口</div><div class="vf-tile-val' + (f.gate === '待定' ? ' muted' : '') + '">' + escapeHTML(f.gate) + '</div><div class="vf-tile-sub">' + escapeHTML(f.gateSub) + '</div></td>' +
+              '<td class="vf-tile"><div class="vf-tile-title">行李轉盤</div><div class="vf-tile-val' + (f.baggage === '待定' ? ' muted' : '') + '">' + escapeHTML(f.baggage) + '</div><div class="vf-tile-sub">' + escapeHTML(f.baggageSub) + '</div></td>' +
+            '</tr>' +
+            '<tr>' +
+              '<td class="vf-tile"><div class="vf-tile-title">飛行時長</div><div class="vf-tile-val">' + escapeHTML(f.duration) + '</div><div class="vf-tile-sub">預計總航程</div></td>' +
+              '<td class="vf-tile"><div class="vf-tile-title">執飛機型</div><div class="vf-tile-val">' + escapeHTML(f.aircraft) + '</div><div class="vf-tile-sub">' + escapeHTML(f.age || '客機') + '</div></td>' +
+              '<td class="vf-tile"><div class="vf-tile-title">航班狀態</div><div class="vf-tile-val">' + escapeHTML(f.stateText) + '</div><div class="vf-tile-sub">' + escapeHTML(f.stateSub) + '</div></td>' +
+            '</tr>' +
+          '</tbody>' +
+        '</table>' +
+        '<div class="vf-links-row">' +
+          '<span class="vf-links-left">' + (isLive ? '數據來源：AirLabs 即時航班 API' : '右上角「⚙ 實時 API」填入免費 AirLabs Key 可切換實時數據') + '</span>' +
+          '<span class="vf-links-right">' +
+            '<a class="vf-ext-link" href="' + fr24Url + '" target="_blank" rel="noopener">Flightradar24 ↗</a>' +
+            '<a class="vf-ext-link" href="' + hkiaUrl + '" target="_blank" rel="noopener">香港機場 ↗</a>' +
+          '</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function lookupFlight(rawCode) {
+    var flt = (rawCode || 'CX251').replace(/\s+/g, '').toUpperCase();
+    document.getElementById('flight-search-input').value = flt;
+    storageSet('kobo_dash_last_flight', flt);
+
+    // Highlight matching quick pill
+    var pills = document.getElementById('flight-quick-pills').getElementsByTagName('button');
+    for (var i = 0; i < pills.length; i++) {
+      pills[i].className = pills[i].getAttribute('data-flt') === flt ? 'q-pill active-pill' : 'q-pill';
+    }
+
+    var apiKey = storageGet('kobo_dash_airlabs_key', '');
+    if (apiKey) {
+      document.getElementById('flight-mode-label').innerHTML = 'AirLabs 實時模式';
+      document.getElementById('flight-card').innerHTML = '<div style="padding:20px;text-align:center;" class="eta-empty">正在連接 AirLabs 查詢 ' + escapeHTML(flt) + ' 實時航班動態...</div>';
+      var url = 'https://airlabs.co/api/v9/flight?flight_iata=' + encodeURIComponent(flt) + '&api_key=' + encodeURIComponent(apiKey);
+      getJSON(url, function (resp) {
+        var r = resp && resp.response ? resp.response : null;
+        if (!r || !r.dep_iata) {
+          document.getElementById('flight-card').innerHTML = '<div style="padding:20px;text-align:center;" class="eta-empty">AirLabs 暫時找不到「' + escapeHTML(flt) + '」當日航班，請檢查編號或稍後再試。</div>';
+          return;
+        }
+        var statusMap = { 'en-route': ['起飛', '巡航中'], scheduled: ['計劃', '待起飛'], landed: ['到達', '已降落'], cancelled: ['取消', '航班取消'] };
+        var stPair = statusMap[r.status] || ['追蹤', r.status || '進行中'];
+        var durMin = r.duration || 0;
+        var durStr = durMin ? (Math.floor(durMin / 60) + 'h' + (durMin % 60) + 'm') : '--';
+        var prog = r.status === 'landed' ? 0.95 : (r.status === 'scheduled' ? 0.08 : 0.55);
+        var liveObj = {
+          flt: r.flight_iata || flt,
+          airline: r.airline_name || r.airline_iata || '航空公司',
+          airlineColor: '#0b6ef6',
+          aircraft: r.aircraft_icao || '客機',
+          age: r.reg_number || '實時執飛',
+          depCode: r.dep_iata || '--',
+          depCity: r.dep_city || r.dep_name || '',
+          depTerm: r.dep_terminal ? ('T' + r.dep_terminal) : '',
+          depTz: '',
+          depActual: (r.dep_actual || r.dep_estimated || r.dep_time || '--:--').slice(-5),
+          depSched: (r.dep_time || '--:--').slice(-5),
+          depLabel: r.dep_actual ? '實際起飛' : '預計起飛',
+          pushNote: r.delayed ? ('延誤 ' + r.delayed + ' 分鐘') : '按時運作',
+          arrCode: r.arr_iata || '--',
+          arrCity: r.arr_city || r.arr_name || '',
+          arrTerm: r.arr_terminal ? ('T' + r.arr_terminal) : '',
+          arrTz: '',
+          arrEst: (r.arr_estimated || r.arr_actual || r.arr_time || '--:--').slice(-5),
+          arrSched: (r.arr_time || '--:--').slice(-5),
+          arrLabel: r.arr_actual ? '實際到達' : '預計抵達',
+          statusBig: stPair[0],
+          statusSub: stPair[1],
+          etaHeadline: r.status === 'en-route' ? ('巡航中 · 預計 ' + (r.arr_estimated || r.arr_time || '').slice(-5) + ' 抵達') : ('航班狀態：' + stPair[1]),
+          distKm: r.dep_iata + ' → ' + r.arr_iata,
+          duration: durStr,
+          progress: prog,
+          speedKmh: Math.round(r.speed || 0),
+          altM: Math.round(r.alt || 0),
+          checkin: '見機場屏',
+          checkinSub: r.dep_terminal ? ('航站樓 T' + r.dep_terminal) : '出發大堂',
+          gate: r.dep_gate || '待定',
+          gateSub: r.dep_terminal ? ('T' + r.dep_terminal + ' 登機口') : '離境層',
+          baggage: r.arr_baggage || '待定',
+          baggageSub: r.arr_terminal ? ('T' + r.arr_terminal + ' 抵港') : '行李大堂',
+          stateText: r.delayed ? '延誤' : '準點',
+          stateSub: r.reg_number ? ('機身 ' + r.reg_number) : '實時監控'
+        };
+        renderFlightCard(liveObj, true);
+      }, function () {
+        document.getElementById('flight-card').innerHTML = '<div style="padding:20px;text-align:center;" class="eta-empty">AirLabs 連線失敗，請檢查 API Key 或網絡。</div>';
+      });
+      return;
+    }
+
+    // Demo mode (clean curated cards + dynamic fallback for any flight number)
+    document.getElementById('flight-mode-label').innerHTML = '飛常準風格預覽';
+    var demo = DEMO_FLIGHTS[flt];
+    if (!demo) {
+      demo = {
+        flt: flt, airline: flt.substring(0, 2) + ' 航空', airlineColor: '#1e3a5f', aircraft: '客機', age: '示範資料',
+        depCode: 'HKG', depCity: '香港', depTerm: 'T1', depTz: 'GMT+8',
+        depActual: '--:--', depSched: '--:--', depLabel: '起飛時間', pushNote: '需設定 AirLabs Key',
+        arrCode: 'DST', arrCity: '目的地', arrTerm: '', arrTz: '',
+        arrEst: '--:--', arrSched: '--:--', arrLabel: '抵達時間',
+        statusBig: '追蹤', statusSub: '示範模式', etaHeadline: '填入免費 AirLabs API Key 即查 ' + flt + ' 實時位置與登機口',
+        distKm: '--', duration: '--', progress: 0.45, speedKmh: 0, altM: 0,
+        checkin: '待定', checkinSub: '請連接實時 API', gate: '待定', gateSub: '請連接實時 API',
+        baggage: '待定', baggageSub: '請連接實時 API', stateText: '待連接', stateSub: '可先點右下連結查看'
+      };
+    }
+    renderFlightCard(demo, false);
+  }
+
+  function initFlightPage() {
+    document.getElementById('flight-search-form').onsubmit = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      lookupFlight(document.getElementById('flight-search-input').value);
+      return false;
+    };
+
+    var fPills = document.getElementById('flight-quick-pills').getElementsByTagName('button');
+    for (var i = 0; i < fPills.length; i++) {
+      (function (btn) {
+        btn.onclick = function () {
+          lookupFlight(btn.getAttribute('data-flt'));
+        };
+      })(fPills[i]);
+    }
+
+    document.getElementById('flight-api-toggle').onclick = function () {
+      var drawer = document.getElementById('flight-api-drawer');
+      var isOpen = drawer.style.display === 'block';
+      drawer.style.display = isOpen ? 'none' : 'block';
+      if (!isOpen) {
+        document.getElementById('airlabs-key-input').value = storageGet('kobo_dash_airlabs_key', '');
+      }
+    };
+
+    document.getElementById('airlabs-key-save').onclick = function () {
+      var val = (document.getElementById('airlabs-key-input').value || '').replace(/^\s+|\s+$/g, '');
+      storageSet('kobo_dash_airlabs_key', val);
+      document.getElementById('flight-api-drawer').style.display = 'none';
+      lookupFlight(document.getElementById('flight-search-input').value);
+    };
+
+    document.getElementById('airlabs-key-clear').onclick = function () {
+      storageSet('kobo_dash_airlabs_key', '');
+      document.getElementById('airlabs-key-input').value = '';
+      document.getElementById('flight-api-drawer').style.display = 'none';
+      lookupFlight(document.getElementById('flight-search-input').value);
+    };
+  }
+
+  // ==================== SILENT BACKGROUND AUTO-REFRESH ====================
+  function refreshAllSilent() {
+    updateClock();
+    loadBuses();
+    loadMarkets();
+    if (currentPage === 2 || cryptoLoaded) loadCrypto();
+    if (currentPage === 2 && !fxLoaded) loadFX();
+    if (currentPage === 3 && storageGet('kobo_dash_airlabs_key', '')) {
+      lookupFlight(document.getElementById('flight-search-input').value);
+    }
+  }
+
+  function initAutoRefresh() {
+    document.getElementById('refresh-btn').onclick = function () {
+      document.getElementById('sync-status').innerHTML = '更新中...';
+      loadWeather();
+      loadBuses();
+      loadMarkets();
+      if (fxLoaded || currentPage === 2) loadFX();
+      if (cryptoLoaded || currentPage === 2) loadCrypto();
+      if (flightLoaded && currentPage === 3) {
+        lookupFlight(document.getElementById('flight-search-input').value);
+      }
+      setTimeout(updateClock, 400);
+    };
+
+    // Clock every 15s, live quotes/buses every 60s, weather every 5m, FX every 10m
+    setInterval(updateClock, 15000);
+    setInterval(refreshAllSilent, 60000);
+    setInterval(loadWeather, 300000);
+    setInterval(function () { if (fxLoaded) loadFX(); }, 600000);
+  }
+
+  function initFXCalculator() {
+    document.getElementById('fx-amount-input').oninput = updateFXCalculator;
+    document.getElementById('fx-ccy-select').onchange = updateFXCalculator;
+  }
+
+  // ==================== BOOTSTRAP ====================
   initTheme();
   updateClock();
   loadWeather();
   loadBuses();
   loadMarkets();
+  initInteractiveSearch();
+  initFXCalculator();
+  initFlightPage();
+  initNavigation();
+  initAutoRefresh();
 })();
