@@ -10,12 +10,12 @@
   <title>HK Daily Dashboard · Kobo &amp; iPad</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e3a5f'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='17' font-weight='bold' fill='%23f4f1ea'%3EK%3C/text%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231e3a5f'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-family='Georgia,serif' font-size='92' font-weight='bold' fill='%23f4f1ea'%3EK%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <main class="page" id="swipe-root">
 
-    <!-- 雜誌式頂欄：時鐘、日期與控制 -->
+    <!-- 雜誌式頂欄：時鐘、日期、農曆干支與控制 -->
     <header class="masthead">
       <div class="masthead-eyebrow">
         <span class="eyebrow-left">HONG KONG · DAILY BRIEFING</span>
@@ -28,6 +28,9 @@
         <div class="masthead-right">
           <div class="date-line">
             <span id="date-text">載入日期中...</span><span class="weekday-badge" id="weekday-badge">--</span>
+          </div>
+          <div class="masthead-lunar-wrap">
+            <button type="button" class="masthead-lunar-btn" id="masthead-lunar-btn" title="點擊查看完整中國萬年曆">載入農曆干支中...</button>
           </div>
           <div class="meta-controls">
             <span class="status-dot"></span><span id="sync-status">同步中...</span>
@@ -47,6 +50,7 @@
           <button type="button" class="nav-tab" data-page="1">即時查詢</button>
           <button type="button" class="nav-tab" data-page="2">外匯加密</button>
           <button type="button" class="nav-tab" data-page="3">航班動態</button>
+          <button type="button" class="nav-tab" data-page="4">萬年曆</button>
         </div>
         <button type="button" class="nav-arrow" id="nav-next" aria-label="下一頁">›</button>
       </div>
@@ -282,12 +286,58 @@
       </section>
     </div>
 
+    <!-- ==================== PAGE 5: 中國萬年曆（天干地支 ＋ 二十四節氣） ==================== -->
+    <div class="page-panel" id="panel-4" data-page-index="4">
+      <section class="section-block" aria-label="中國萬年曆">
+        <div class="section-bar">
+          <span class="section-heading"><span class="section-accent-bar cal-accent"></span>中國萬年曆</span>
+          <span class="section-sub">1900–2100 農曆 · 天干地支 · 二十四節氣</span>
+        </div>
+
+        <!-- 所選日期干支與節氣詳情卡 -->
+        <div class="cal-hero-card" id="cal-hero-card"></div>
+
+        <!-- 互動全月萬年曆 -->
+        <div class="cal-board">
+          <div class="cal-controls">
+            <div class="cal-controls-left">
+              <button type="button" class="ctrl-btn cal-nav-btn" id="cal-prev-month">‹ 上月</button>
+              <select class="stop-select cal-select" id="cal-year-select" aria-label="選擇年份"></select>
+              <select class="stop-select cal-select" id="cal-month-select" aria-label="選擇月份"></select>
+              <button type="button" class="ctrl-btn cal-nav-btn" id="cal-next-month">下月 ›</button>
+            </div>
+            <div class="cal-controls-right">
+              <button type="button" class="action-btn cal-today-btn" id="cal-today-btn">返回今日</button>
+            </div>
+          </div>
+
+          <table class="cal-table" aria-label="月曆格網">
+            <thead>
+              <tr>
+                <th class="wknd">日</th>
+                <th>一</th>
+                <th>二</th>
+                <th>三</th>
+                <th>四</th>
+                <th>五</th>
+                <th class="wknd">六</th>
+              </tr>
+            </thead>
+            <tbody id="cal-grid-tbody"></tbody>
+          </table>
+
+          <div class="cal-month-terms" id="cal-month-terms"></div>
+        </div>
+      </section>
+    </div>
+
     <!-- 頁碼圓點指示與頁尾 -->
     <div class="page-dots-bar" id="page-dots-bar">
       <span class="p-dot active" data-page="0"></span>
       <span class="p-dot" data-page="1"></span>
       <span class="p-dot" data-page="2"></span>
       <span class="p-dot" data-page="3"></span>
+      <span class="p-dot" data-page="4"></span>
       <span class="swipe-hint">← 左右滑動或點選上方頁籤切換頁面 →</span>
     </div>
 
@@ -298,6 +348,7 @@
 
   </main>
 
-  <script src="app.js?v=7"></script>
+  <script src="lunar.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

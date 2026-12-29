@@ -3,7 +3,7 @@
   'use strict';
 
   var FINNHUB_KEY = 'dcp8779r01qmk0lug2t0dcp8779r01qmk0lug2tg';
-  var TOTAL_PAGES = 4;
+  var TOTAL_PAGES = 5;
   var currentPage = 0;
 
   var DEFAULT_BUS_ROUTES = [
@@ -434,17 +434,40 @@
   }
 
   // ==================== CLOCK (HKT UTC+8) ====================
-  function updateClock() {
+  function getHKToday() {
     var hk = new Date(new Date().getTime() + 8 * 3600000);
-    var hh = pad2(hk.getUTCHours());
-    var mm = pad2(hk.getUTCMinutes());
-    var ss = pad2(hk.getUTCSeconds());
-    document.getElementById('clock').innerHTML = hh + '<span class="clock-colon">:</span>' + mm;
+    return {
+      year: hk.getUTCFullYear(),
+      month: hk.getUTCMonth() + 1,
+      day: hk.getUTCDate(),
+      dow: hk.getUTCDay(),
+      hh: pad2(hk.getUTCHours()),
+      mm: pad2(hk.getUTCMinutes()),
+      ss: pad2(hk.getUTCSeconds())
+    };
+  }
+
+  function updateClock() {
+    var hk = getHKToday();
+    document.getElementById('clock').innerHTML = hk.hh + '<span class="clock-colon">:</span>' + hk.mm;
     document.getElementById('date-text').innerHTML =
-      hk.getUTCFullYear() + '年' + (hk.getUTCMonth() + 1) + '月' + hk.getUTCDate() + '日';
-    document.getElementById('weekday-badge').innerHTML = WEEKDAYS[hk.getUTCDay()];
-    document.getElementById('sync-status').innerHTML = '已同步 ' + hh + ':' + mm + ' HKT';
-    document.getElementById('footer-updated').innerHTML = '最後更新：' + hh + ':' + mm + ':' + ss + ' HKT';
+      hk.year + '年' + hk.month + '月' + hk.day + '日';
+    document.getElementById('weekday-badge').innerHTML = WEEKDAYS[hk.dow];
+    document.getElementById('sync-status').innerHTML = '已同步 ' + hk.hh + ':' + hk.mm + ' HKT';
+    document.getElementById('footer-updated').innerHTML = '最後更新：' + hk.hh + ':' + hk.mm + ':' + hk.ss + ' HKT';
+
+    // Update masthead lunar & Ganzhi summary
+    var lunarBtn = document.getElementById('masthead-lunar-btn');
+    if (lunarBtn && window.LunarCal) {
+      var info = window.LunarCal.getDayInfo(hk.year, hk.month, hk.day);
+      var termBadge = info.termToday
+        ? '<span class="term-mini-pill">節氣 · ' + escapeHTML(info.termToday) + '</span>'
+        : '';
+      lunarBtn.innerHTML =
+        '農曆' + escapeHTML(info.lunar.monthText + info.lunar.dayText) + ' · ' +
+        escapeHTML(info.yearGZ + '年 ' + info.monthGZ + '月 ' + info.dayGZ + '日') +
+        termBadge + ' ▸';
+    }
   }
 
   // ==================== SVG WEATHER ICONS ====================
@@ -1774,6 +1797,323 @@
     };
   }
 
+  // ==================== PAGE 5: CHINESE PERPETUAL CALENDAR (萬年曆) ====================
+  var calState = {
+    viewYear: 2026,
+    viewMonth: 12,
+    selYear: 2026,
+    selMonth: 12,
+    selDay: 29
+  };
+
+  function renderCalendarHero(y, m, d) {
+    if (!window.LunarCal) return;
+    var info = window.LunarCal.getDayInfo(y, m, d);
+    var dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+
+    var tagsHTML = '';
+    if (info.termToday) {
+      tagsHTML += '<span class="cal-fest-tag term-active">二十四節氣 · ' + escapeHTML(info.termToday) + '</span>';
+    }
+    if (info.lunarFestival) {
+      tagsHTML += '<span class="cal-fest-tag">' + escapeHTML(info.lunarFestival) + '</span>';
+    }
+    if (info.solarFestival) {
+      tagsHTML += '<span class="cal-fest-tag">' + escapeHTML(info.solarFestival) + '</span>';
+    }
+
+    var termRibbonHTML = '';
+    if (info.termToday) {
+      var nextStr = info.nextTerm
+        ? ('下個節氣：' + info.nextTerm.name + ' (' + info.nextTerm.month + '月' + info.nextTerm.day + '日)')
+        : '';
+      termRibbonHTML =
+        '<div class="term-ribbon is-term">' +
+          '<div class="term-ribbon-row">' +
+            '<span class="term-ribbon-left">今日節氣：【' + escapeHTML(info.termToday) + '】</span>' +
+            '<span class="term-ribbon-right">' + escapeHTML(nextStr) + '</span>' +
+          '</div>' +
+        '</div>';
+    } else {
+      var prevStr = info.prevTerm
+        ? (info.prevTerm.name + '後第 ' + info.daysSincePrevTerm + ' 日')
+        : '節氣計算中';
+      var nextCountdown = info.nextTerm
+        ? ('距【' + info.nextTerm.name + '】還有 ' + info.daysToNextTerm + ' 日 (' + info.nextTerm.month + '/' + info.nextTerm.day + ')')
+        : '';
+      termRibbonHTML =
+        '<div class="term-ribbon">' +
+          '<div class="term-ribbon-row">' +
+            '<span class="term-ribbon-left">' + escapeHTML(prevStr) + '</span>' +
+            '<span class="term-ribbon-right">' + escapeHTML(nextCountdown) + '</span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    var monthSub = info.prevTerm ? (info.prevTerm.name + '節令') : '月令';
+
+    document.getElementById('cal-hero-card').innerHTML =
+      '<div class="cal-hero-layout">' +
+        '<div class="cal-hero-left">' +
+          '<div class="cal-day-top">' +
+            '<div class="cal-big-num">' + pad2(d) + '</div>' +
+            '<div class="cal-day-meta">' +
+              '<div class="cal-greg-line">' + y + '年' + m + '月 · ' + WEEKDAYS[dow] + '</div>' +
+              '<div class="cal-lunar-big">農曆 ' + escapeHTML(info.lunar.monthText + info.lunar.dayText) +
+                '<span class="zodiac-seal">' + escapeHTML(info.zodiac) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          (tagsHTML ? '<div class="cal-fest-row">' + tagsHTML + '</div>' : '') +
+        '</div>' +
+        '<div class="cal-hero-right">' +
+          '<div class="gz-pillars">' +
+            '<div class="gz-pillar">' +
+              '<span class="gz-lbl">年柱</span>' +
+              '<span class="gz-val">' + escapeHTML(info.yearGZ) + '</span>' +
+              '<span class="gz-sub">' + escapeHTML(info.yearNayin) + '</span>' +
+            '</div>' +
+            '<div class="gz-pillar">' +
+              '<span class="gz-lbl">月柱</span>' +
+              '<span class="gz-val">' + escapeHTML(info.monthGZ) + '</span>' +
+              '<span class="gz-sub">' + escapeHTML(monthSub) + '</span>' +
+            '</div>' +
+            '<div class="gz-pillar day-pillar">' +
+              '<span class="gz-lbl">日柱 (當日干支)</span>' +
+              '<span class="gz-val">' + escapeHTML(info.dayGZ) + '</span>' +
+              '<span class="gz-sub">' + escapeHTML(info.dayNayin) + '</span>' +
+            '</div>' +
+          '</div>' +
+          termRibbonHTML +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderCalendarGrid() {
+    if (!window.LunarCal) return;
+    var y = calState.viewYear;
+    var m = calState.viewMonth;
+    var today = getHKToday();
+
+    document.getElementById('cal-year-select').value = '' + y;
+    document.getElementById('cal-month-select').value = '' + m;
+
+    // Build solar term lookup for viewed year (and adjacent Dec/Jan edge)
+    var yearTerms = window.LunarCal.getYearSolarTerms(y);
+    var termByKey = {};
+    var monthTerms = [];
+    for (var t = 0; t < yearTerms.length; t++) {
+      termByKey[yearTerms[t].key] = yearTerms[t].name;
+      if (yearTerms[t].month === m) {
+        monthTerms.push(yearTerms[t]);
+      }
+    }
+
+    var firstDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    var daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var prevMonthYear = m === 1 ? y - 1 : y;
+    var prevMonthNum = m === 1 ? 12 : m - 1;
+    var daysInPrev = new Date(Date.UTC(prevMonthYear, prevMonthNum, 0)).getUTCDate();
+
+    var totalCells = firstDow + daysInMonth;
+    var numRows = Math.ceil(totalCells / 7);
+    if (numRows < 5) numRows = 5;
+
+    var html = '';
+    var dayCursor = 1;
+    var nextDayCursor = 1;
+    var nextMonthYear = m === 12 ? y + 1 : y;
+    var nextMonthNum = m === 12 ? 1 : m + 1;
+
+    for (var row = 0; row < numRows; row++) {
+      html += '<tr>';
+      for (var col = 0; col < 7; col++) {
+        var idx = row * 7 + col;
+        var cy, cm, cd, otherMonth = false;
+        if (idx < firstDow) {
+          cy = prevMonthYear;
+          cm = prevMonthNum;
+          cd = daysInPrev - firstDow + idx + 1;
+          otherMonth = true;
+        } else if (dayCursor <= daysInMonth) {
+          cy = y;
+          cm = m;
+          cd = dayCursor++;
+        } else {
+          cy = nextMonthYear;
+          cm = nextMonthNum;
+          cd = nextDayCursor++;
+          otherMonth = true;
+        }
+
+        var lInfo = window.LunarCal.solarToLunar(cy, cm, cd);
+        var key = cy + '-' + cm + '-' + cd;
+        var termName = (!otherMonth && termByKey[key]) ? termByKey[key] : '';
+        var isToday = (cy === today.year && cm === today.month && cd === today.day);
+        var isSel = (cy === calState.selYear && cm === calState.selMonth && cd === calState.selDay);
+        var isWknd = (col === 0 || col === 6);
+
+        var cellCls = 'cal-cell';
+        if (otherMonth) cellCls += ' other-month';
+        if (isWknd) cellCls += ' wknd';
+        if (termName) cellCls += ' is-term';
+        if (isToday) cellCls += ' is-today';
+        if (isSel) cellCls += ' is-selected';
+
+        var subText = '';
+        var subCls = 'cal-lunar';
+        if (termName) {
+          subText = termName;
+          subCls += ' term-txt';
+        } else if (lInfo.festival) {
+          subText = lInfo.festival;
+          subCls += ' fest-txt';
+        } else if (lInfo.day === 1) {
+          subText = lInfo.shortMonth;
+          subCls += ' first-txt';
+        } else {
+          subText = lInfo.dayText;
+        }
+
+        html +=
+          '<td class="' + cellCls + '" data-y="' + cy + '" data-m="' + cm + '" data-d="' + cd + '">' +
+            (isToday ? '<span class="cal-today-dot">今</span>' : '') +
+            '<span class="cal-num">' + cd + '</span>' +
+            '<span class="' + subCls + '">' + escapeHTML(subText) + '</span>' +
+          '</td>';
+      }
+      html += '</tr>';
+    }
+
+    var tbody = document.getElementById('cal-grid-tbody');
+    tbody.innerHTML = html;
+
+    // Bind cell click events
+    var cells = tbody.getElementsByTagName('td');
+    for (var c = 0; c < cells.length; c++) {
+      (function (td) {
+        td.onclick = function () {
+          var sy = parseInt(td.getAttribute('data-y'), 10);
+          var sm = parseInt(td.getAttribute('data-m'), 10);
+          var sd = parseInt(td.getAttribute('data-d'), 10);
+          calState.selYear = sy;
+          calState.selMonth = sm;
+          calState.selDay = sd;
+          calState.viewYear = sy;
+          calState.viewMonth = sm;
+          renderCalendarHero(sy, sm, sd);
+          renderCalendarGrid();
+        };
+      })(cells[c]);
+    }
+
+    // Render clickable month solar terms footer
+    var termsBar = document.getElementById('cal-month-terms');
+    var tHTML = '本月節氣：';
+    for (var mt = 0; mt < monthTerms.length; mt++) {
+      var item = monthTerms[mt];
+      tHTML += '<button type="button" class="term-jump-pill" data-y="' + item.year + '" data-m="' + item.month + '" data-d="' + item.day + '">' +
+        escapeHTML(item.name) + ' (' + item.month + '月' + item.day + '日)</button>';
+    }
+    termsBar.innerHTML = tHTML;
+
+    var jumpBtns = termsBar.getElementsByTagName('button');
+    for (var jb = 0; jb < jumpBtns.length; jb++) {
+      (function (btn) {
+        btn.onclick = function () {
+          var jy = parseInt(btn.getAttribute('data-y'), 10);
+          var jm = parseInt(btn.getAttribute('data-m'), 10);
+          var jd = parseInt(btn.getAttribute('data-d'), 10);
+          calState.selYear = jy;
+          calState.selMonth = jm;
+          calState.selDay = jd;
+          renderCalendarHero(jy, jm, jd);
+          renderCalendarGrid();
+        };
+      })(jumpBtns[jb]);
+    }
+  }
+
+  function initPerpetualCalendar() {
+    if (!window.LunarCal) return;
+    var today = getHKToday();
+    calState.viewYear = today.year;
+    calState.viewMonth = today.month;
+    calState.selYear = today.year;
+    calState.selMonth = today.month;
+    calState.selDay = today.day;
+
+    // Populate year (1900-2100) and month (1-12) selectors
+    var ySel = document.getElementById('cal-year-select');
+    var yHTML = '';
+    for (var y = 1900; y <= 2100; y++) {
+      yHTML += '<option value="' + y + '">' + y + '年</option>';
+    }
+    ySel.innerHTML = yHTML;
+
+    var mSel = document.getElementById('cal-month-select');
+    var mHTML = '';
+    for (var m = 1; m <= 12; m++) {
+      mHTML += '<option value="' + m + '">' + m + '月</option>';
+    }
+    mSel.innerHTML = mHTML;
+
+    ySel.onchange = function () {
+      calState.viewYear = parseInt(this.value, 10);
+      renderCalendarGrid();
+    };
+    mSel.onchange = function () {
+      calState.viewMonth = parseInt(this.value, 10);
+      renderCalendarGrid();
+    };
+
+    document.getElementById('cal-prev-month').onclick = function () {
+      if (calState.viewMonth === 1) {
+        if (calState.viewYear > 1900) {
+          calState.viewYear -= 1;
+          calState.viewMonth = 12;
+        }
+      } else {
+        calState.viewMonth -= 1;
+      }
+      renderCalendarGrid();
+    };
+
+    document.getElementById('cal-next-month').onclick = function () {
+      if (calState.viewMonth === 12) {
+        if (calState.viewYear < 2100) {
+          calState.viewYear += 1;
+          calState.viewMonth = 1;
+        }
+      } else {
+        calState.viewMonth += 1;
+      }
+      renderCalendarGrid();
+    };
+
+    document.getElementById('cal-today-btn').onclick = function () {
+      var now = getHKToday();
+      calState.viewYear = now.year;
+      calState.viewMonth = now.month;
+      calState.selYear = now.year;
+      calState.selMonth = now.month;
+      calState.selDay = now.day;
+      renderCalendarHero(now.year, now.month, now.day);
+      renderCalendarGrid();
+    };
+
+    // Click masthead lunar summary to jump directly to Page 5
+    var mastLunarBtn = document.getElementById('masthead-lunar-btn');
+    if (mastLunarBtn) {
+      mastLunarBtn.onclick = function () {
+        switchPage(4);
+      };
+    }
+
+    renderCalendarHero(calState.selYear, calState.selMonth, calState.selDay);
+    renderCalendarGrid();
+  }
+
   // ==================== SILENT BACKGROUND AUTO-REFRESH ====================
   function refreshAllSilent() {
     updateClock();
@@ -1821,6 +2161,7 @@
   initInteractiveSearch();
   initFXCalculator();
   initFlightPage();
+  initPerpetualCalendar();
   initNavigation();
   initAutoRefresh();
 })();
