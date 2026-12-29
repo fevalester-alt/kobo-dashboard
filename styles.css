@@ -2154,6 +2154,249 @@ body.theme-mono .index-chg.down {
   border: 1.5px solid #000000;
 }
 
+/* ==================== KOBO ROTATE STAGE & 2-COLUMN LANDSCAPE MODE ==================== */
+html.rot-active,
+body.rot-active {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body.rot-active .page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  margin: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  -webkit-transform-origin: 0 0;
+  transform-origin: 0 0;
+  background-color: #f4f1ea;
+}
+
+body.theme-mono.rot-active .page {
+  background-color: #ffffff;
+}
+
+.ctrl-btn.rot-on {
+  background-color: #1e3a5f;
+  color: #ffffff;
+  border-color: #1e3a5f;
+}
+
+body.theme-mono .ctrl-btn.rot-on {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+/* Landscape wide 2-column desk layout (Kobo Elipsa rotated OR iPad/desktop landscape) */
+body.is-landscape .page {
+  max-width: 1260px;
+  padding: 10px 18px 8px 18px;
+}
+
+body.is-landscape .masthead {
+  padding: 5px 0 6px 0;
+  margin-bottom: 8px;
+}
+
+body.is-landscape .masthead-eyebrow {
+  margin-bottom: 2px;
+}
+
+body.is-landscape .clock {
+  font-size: 46px;
+}
+
+body.is-landscape .date-line {
+  font-size: 16px;
+  margin-bottom: 2px;
+}
+
+body.is-landscape .masthead-lunar-wrap {
+  margin-bottom: 3px;
+}
+
+body.is-landscape .page-nav {
+  margin-bottom: 9px;
+}
+
+body.is-landscape .nav-tab {
+  padding: 5px 2px;
+}
+
+body.is-landscape .section-block {
+  margin-bottom: 10px;
+}
+
+body.is-landscape .land-split {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+body.is-landscape .land-col-left,
+body.is-landscape .land-col-right {
+  display: table-cell;
+  vertical-align: top;
+}
+
+body.is-landscape .land-col-left {
+  width: 51%;
+  padding-right: 9px;
+}
+
+body.is-landscape .land-col-right {
+  width: 49%;
+  padding-left: 9px;
+}
+
+/* Page 1 Landscape: stack Weather Hero over 3-day outlook neatly inside Left Column */
+body.is-landscape .weather-panel {
+  padding: 9px 11px;
+}
+
+body.is-landscape .weather-layout,
+body.is-landscape .weather-current,
+body.is-landscape .weather-outlook {
+  display: block;
+  width: 100%;
+}
+
+body.is-landscape .weather-current {
+  padding-right: 0;
+  border-right: none;
+  border-bottom: 1px solid #e2ddd2;
+  padding-bottom: 8px;
+  margin-bottom: 7px;
+}
+
+body.is-landscape .weather-outlook {
+  padding-left: 0;
+}
+
+body.is-landscape .weather-hero-row {
+  margin-bottom: 7px;
+}
+
+body.is-landscape .weather-temp {
+  font-size: 36px;
+}
+
+body.is-landscape .forecast-note {
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+}
+
+body.is-landscape .f-day-card {
+  padding: 5px 4px;
+}
+
+body.is-landscape .bus-row td {
+  padding: 6px 10px;
+}
+
+body.is-landscape .route-badge {
+  width: 48px;
+  font-size: 17px;
+  padding: 4px 0;
+}
+
+body.is-landscape .bus-etas-cell {
+  width: 210px;
+}
+
+body.is-landscape .eta-chip {
+  min-width: 60px;
+  padding: 3px 5px;
+  margin-left: 4px;
+}
+
+body.is-landscape .index-tile {
+  padding: 8px 11px;
+}
+
+body.is-landscape .index-price {
+  font-size: 18px;
+}
+
+/* Page 4 Landscape: VariFlight split map/status (left) + boarding pass/tiles (right) */
+body.is-landscape .flight-search-panel {
+  padding: 9px 12px;
+  margin-bottom: 8px;
+}
+
+body.is-landscape .flight-search-panel .quick-pills {
+  margin-bottom: 0;
+}
+
+body.is-landscape .flight-card {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+body.is-landscape .vf-map-stage,
+body.is-landscape .vf-body {
+  display: table-cell;
+  vertical-align: top;
+}
+
+body.is-landscape .vf-map-stage {
+  width: 48%;
+  border-bottom: none;
+  border-right: 1px solid #d6dfec;
+}
+
+body.is-landscape .vf-body {
+  width: 52%;
+  padding: 11px 13px;
+}
+
+body.is-landscape .vf-time-big {
+  font-size: 28px;
+}
+
+/* Page 5 Landscape: Almanac vertical Day Hero (left 38%) + Month Grid (right 62%) */
+body.is-landscape .cal-land-left {
+  width: 38%;
+}
+
+body.is-landscape .cal-land-right {
+  width: 62%;
+}
+
+body.is-landscape .cal-hero-layout,
+body.is-landscape .cal-hero-left,
+body.is-landscape .cal-hero-right {
+  display: block;
+  width: 100%;
+}
+
+body.is-landscape .cal-hero-left {
+  padding-right: 0;
+  border-right: none;
+  border-bottom: 1px solid #e4dfd5;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+body.is-landscape .cal-hero-right {
+  padding-left: 0;
+}
+
+body.is-landscape .page-dots-bar {
+  padding: 3px 0 4px 0;
+}
+
+body.is-landscape .swipe-hint {
+  display: none;
+}
+
 /* ==================== NARROW SCREEN ADAPTATION ==================== */
 @media (max-width: 600px) {
   .page {

@@ -52,8 +52,8 @@
   ];
 
   var INDEX_STOCKS = [
-    { sym: 'SPY', name: 'S&P 500 ETF' },
-    { sym: 'QQQ', name: 'Nasdaq 100 ETF' }
+    { sym: 'SPY', name: 'S&P 500' },
+    { sym: 'QQQ', name: 'Nasdaq 100' }
   ];
 
   var DEFAULT_EQUITY_STOCKS = [
@@ -297,16 +297,37 @@
     return false;
   }
 
-  // ==================== THEME TOGGLE (COLOR / MONO) ====================
+  // ==================== THEME & KOBO ROTATION / LANDSCAPE CONTROLLER ====================
+  var currentTheme = 'color';
+  var rotateMode = '0'; // '0' = normal, '90' = clockwise landscape, '270' = counter-clockwise landscape
+  var isLandscapeMode = false;
+  var stockQuoteCache = {};
+
+  function computeIsLandscape() {
+    if (rotateMode === '90' || rotateMode === '270') return true;
+    var w = window.innerWidth || document.documentElement.clientWidth || 800;
+    var h = window.innerHeight || document.documentElement.clientHeight || 1000;
+    return w >= 960 && w > h;
+  }
+
+  function syncRootClasses() {
+    var cls = [];
+    if (currentTheme === 'mono') cls.push('theme-mono');
+    if (rotateMode === '90' || rotateMode === '270') cls.push('rot-active');
+    if (isLandscapeMode) cls.push('is-landscape');
+    var clsStr = cls.join(' ');
+    document.documentElement.className = clsStr;
+    document.body.className = clsStr;
+  }
+
   function applyTheme(mode) {
-    var isMono = mode === 'mono';
-    document.documentElement.className = isMono ? 'theme-mono' : '';
-    document.body.className = isMono ? 'theme-mono' : '';
+    currentTheme = mode === 'mono' ? 'mono' : 'color';
+    syncRootClasses();
     var btn = document.getElementById('theme-btn');
     if (btn) {
-      btn.innerHTML = isMono ? '◈ 彩色' : '◐ 黑白';
+      btn.innerHTML = currentTheme === 'mono' ? '◈ 彩色' : '◐ 黑白';
     }
-    storageSet('kobo_dash_theme', isMono ? 'mono' : 'color');
+    storageSet('kobo_dash_theme', currentTheme);
   }
 
   function initTheme() {
@@ -314,10 +335,82 @@
     var btn = document.getElementById('theme-btn');
     if (btn) {
       btn.onclick = function () {
-        var next = document.body.className.indexOf('theme-mono') !== -1 ? 'color' : 'mono';
-        applyTheme(next);
+        applyTheme(currentTheme === 'mono' ? 'color' : 'mono');
       };
     }
+  }
+
+  function applyRotation(mode, skipGridRerender) {
+    var prevLand = isLandscapeMode;
+    rotateMode = (mode === '90' || mode === '270') ? mode : '0';
+    isLandscapeMode = computeIsLandscape();
+    storageSet('kobo_dash_rotate', rotateMode);
+    syncRootClasses();
+
+    var stage = document.getElementById('swipe-root');
+    var w = window.innerWidth || document.documentElement.clientWidth || 800;
+    var h = window.innerHeight || document.documentElement.clientHeight || 1000;
+
+    if (stage) {
+      if (rotateMode === '90') {
+        stage.style.width = h + 'px';
+        stage.style.height = w + 'px';
+        var tf90 = 'translate(' + w + 'px, 0px) rotate(90deg)';
+        stage.style.webkitTransform = tf90;
+        stage.style.transform = tf90;
+      } else if (rotateMode === '270') {
+        stage.style.width = h + 'px';
+        stage.style.height = w + 'px';
+        var tf270 = 'translate(0px, ' + h + 'px) rotate(-90deg)';
+        stage.style.webkitTransform = tf270;
+        stage.style.transform = tf270;
+      } else {
+        stage.style.width = '';
+        stage.style.height = '';
+        stage.style.webkitTransform = '';
+        stage.style.transform = '';
+      }
+    }
+
+    var rBtn = document.getElementById('rotate-btn');
+    if (rBtn) {
+      if (rotateMode === '90') {
+        rBtn.innerHTML = '⟳ 橫屏R';
+        rBtn.className = 'ctrl-btn rot-on';
+      } else if (rotateMode === '270') {
+        rBtn.innerHTML = '⟲ 橫屏L';
+        rBtn.className = 'ctrl-btn rot-on';
+      } else {
+        rBtn.innerHTML = '⟳ 橫屏';
+        rBtn.className = 'ctrl-btn';
+      }
+    }
+
+    if (!skipGridRerender && prevLand !== isLandscapeMode) {
+      renderMarketFromCache();
+      if (fxRatesFromHKD) renderFXGrid();
+    }
+  }
+
+  function initRotation() {
+    var savedRot = storageGet('kobo_dash_rotate', '0');
+    applyRotation(savedRot, true);
+
+    var rBtn = document.getElementById('rotate-btn');
+    if (rBtn) {
+      rBtn.onclick = function () {
+        var next = rotateMode === '0' ? '90' : (rotateMode === '90' ? '270' : '0');
+        applyRotation(next, false);
+      };
+    }
+
+    var resizeTimer = null;
+    window.onresize = function () {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        applyRotation(rotateMode, false);
+      }, 120);
+    };
   }
 
   // ==================== MULTI-PAGE NAVIGATION & TOUCH SWIPE ====================
@@ -405,9 +498,18 @@
 
       swipeRoot.addEventListener('touchend', function (e) {
         if (!touchStartX || !e.changedTouches || e.changedTouches.length !== 1) return;
-        var dx = e.changedTouches[0].clientX - touchStartX;
-        var dy = e.changedTouches[0].clientY - touchStartY;
+        var rawDx = e.changedTouches[0].clientX - touchStartX;
+        var rawDy = e.changedTouches[0].clientY - touchStartY;
         touchStartX = 0;
+        var dx = rawDx;
+        var dy = rawDy;
+        if (rotateMode === '90') {
+          dx = rawDy;
+          dy = -rawDx;
+        } else if (rotateMode === '270') {
+          dx = -rawDy;
+          dy = rawDx;
+        }
         if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
           if (dx < 0) {
             switchPage(currentPage + 1);
@@ -911,10 +1013,11 @@
     }
     document.getElementById('index-strip').innerHTML = idxHTML;
 
+    var cols = isLandscapeMode ? 2 : 3;
     var eqHTML = '';
-    for (var r = 0; r < equities.length; r += 3) {
+    for (var r = 0; r < equities.length; r += cols) {
       eqHTML += '<tr>';
-      for (var c = 0; c < 3; c++) {
+      for (var c = 0; c < cols; c++) {
         var st = equities[r + c];
         if (st) {
           var safeId = st.sym.replace(/[^A-Za-z0-9]/g, '_');
@@ -948,50 +1051,75 @@
     document.getElementById('equity-tbody').innerHTML = eqHTML;
   }
 
+  function applyQuoteToDOM(sym, data, isIndex) {
+    var safeId = sym.replace(/[^A-Za-z0-9]/g, '_');
+    var priceEl = document.getElementById('sp-' + safeId);
+    var chgEl = document.getElementById('sc-' + safeId);
+    var deltaEl = document.getElementById('sd-' + safeId);
+    if (!priceEl || !chgEl) return;
+
+    if (data && typeof data.c === 'number' && data.c > 0) {
+      priceEl.innerHTML = '$' + data.c.toFixed(2);
+      var dp = typeof data.dp === 'number' ? data.dp : 0;
+      var dVal = typeof data.d === 'number' ? data.d : 0;
+      var baseCls = isIndex ? 'index-chg ' : 'eq-chg ';
+      var dPrefix = dVal >= 0 ? '+$' : '-$';
+      var dStr = dPrefix + Math.abs(dVal).toFixed(2);
+
+      if (dp > 0.004) {
+        chgEl.className = baseCls + 'up';
+        chgEl.innerHTML = (isIndex ? (dStr + ' · ') : '') + '▲ +' + dp.toFixed(2) + '%';
+      } else if (dp < -0.004) {
+        chgEl.className = baseCls + 'down';
+        chgEl.innerHTML = (isIndex ? (dStr + ' · ') : '') + '▼ ' + dp.toFixed(2) + '%';
+      } else {
+        chgEl.className = baseCls + 'flat';
+        chgEl.innerHTML = '0.00%';
+      }
+
+      if (deltaEl) deltaEl.innerHTML = dStr;
+    } else {
+      priceEl.innerHTML = 'N/A';
+      chgEl.innerHTML = '--';
+    }
+  }
+
+  function renderMarketFromCache() {
+    var equities = getAllEquityStocks();
+    renderMarketSkeleton(equities);
+    for (var i = 0; i < INDEX_STOCKS.length; i++) {
+      var isym = INDEX_STOCKS[i].sym;
+      if (stockQuoteCache[isym]) applyQuoteToDOM(isym, stockQuoteCache[isym], true);
+    }
+    for (var j = 0; j < equities.length; j++) {
+      var esym = equities[j].sym;
+      if (stockQuoteCache[esym]) applyQuoteToDOM(esym, stockQuoteCache[esym], false);
+    }
+  }
+
   function fetchQuote(stock, isIndex) {
     var safeId = stock.sym.replace(/[^A-Za-z0-9]/g, '_');
     var url = 'https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(stock.sym) + '&token=' + FINNHUB_KEY;
     getJSON(url, function (data) {
-      var priceEl = document.getElementById('sp-' + safeId);
-      var chgEl = document.getElementById('sc-' + safeId);
-      var deltaEl = document.getElementById('sd-' + safeId);
-      if (!priceEl || !chgEl) return;
-
-      if (data && typeof data.c === 'number' && data.c > 0) {
-        priceEl.innerHTML = '$' + data.c.toFixed(2);
-        var dp = typeof data.dp === 'number' ? data.dp : 0;
-        var dVal = typeof data.d === 'number' ? data.d : 0;
-        var baseCls = isIndex ? 'index-chg ' : 'eq-chg ';
-        var dPrefix = dVal >= 0 ? '+$' : '-$';
-        var dStr = dPrefix + Math.abs(dVal).toFixed(2);
-
-        if (dp > 0.004) {
-          chgEl.className = baseCls + 'up';
-          chgEl.innerHTML = (isIndex ? (dStr + ' · ') : '') + '▲ +' + dp.toFixed(2) + '%';
-        } else if (dp < -0.004) {
-          chgEl.className = baseCls + 'down';
-          chgEl.innerHTML = (isIndex ? (dStr + ' · ') : '') + '▼ ' + dp.toFixed(2) + '%';
-        } else {
-          chgEl.className = baseCls + 'flat';
-          chgEl.innerHTML = '0.00%';
-        }
-
-        if (deltaEl) deltaEl.innerHTML = dStr;
-      } else {
-        priceEl.innerHTML = 'N/A';
-        chgEl.innerHTML = '--';
-      }
+      stockQuoteCache[stock.sym] = data;
+      applyQuoteToDOM(stock.sym, data, isIndex);
     }, function () {
       var priceEl = document.getElementById('sp-' + safeId);
-      if (priceEl) priceEl.innerHTML = 'ERR';
+      if (priceEl && !stockQuoteCache[stock.sym]) priceEl.innerHTML = 'ERR';
     });
   }
 
   function loadMarkets() {
     var equities = getAllEquityStocks();
     renderMarketSkeleton(equities);
-    for (var i = 0; i < INDEX_STOCKS.length; i++) fetchQuote(INDEX_STOCKS[i], true);
-    for (var j = 0; j < equities.length; j++) fetchQuote(equities[j], false);
+    for (var i = 0; i < INDEX_STOCKS.length; i++) {
+      if (stockQuoteCache[INDEX_STOCKS[i].sym]) applyQuoteToDOM(INDEX_STOCKS[i].sym, stockQuoteCache[INDEX_STOCKS[i].sym], true);
+      fetchQuote(INDEX_STOCKS[i], true);
+    }
+    for (var j = 0; j < equities.length; j++) {
+      if (stockQuoteCache[equities[j].sym]) applyQuoteToDOM(equities[j].sym, stockQuoteCache[equities[j].sym], false);
+      fetchQuote(equities[j], false);
+    }
   }
 
   // ==================== PAGE 2: AD-HOC STOCK SEARCH & PINNING ====================
@@ -1411,45 +1539,54 @@
     }
   }
 
+  function renderFXGrid() {
+    if (!fxRatesFromHKD) return;
+    var cols = isLandscapeMode ? 2 : 3;
+    var html = '';
+    for (var r = 0; r < FX_LIST.length; r += cols) {
+      html += '<tr>';
+      for (var c = 0; c < cols; c++) {
+        var fx = FX_LIST[r + c];
+        if (!fx) {
+          html += '<td class="fx-card" style="visibility:hidden;"></td>';
+          continue;
+        }
+        var rate = fxRatesFromHKD[fx.code];
+        var mainStr = '--';
+        var subStr = '--';
+        if (rate) {
+          if (fx.mode === 'per100') {
+            mainStr = 'HK$ ' + (100 / rate).toFixed(2);
+            subStr = '每 100 ' + fx.code + ' ｜ HK$1 = ' + fx.sym + rate.toFixed(2);
+          } else if (fx.mode === 'hkdTo') {
+            mainStr = fx.sym + ' ' + rate.toFixed(2);
+            subStr = '每 1 HKD ｜ 100 ' + fx.code + ' = HK$' + (100 / rate).toFixed(2);
+          } else {
+            mainStr = 'HK$ ' + (1 / rate).toFixed(3);
+            subStr = '每 1 ' + fx.code + ' ｜ HK$100 = ' + fx.sym + (100 * rate).toFixed(2);
+          }
+        }
+        html +=
+          '<td class="fx-card">' +
+            '<div class="fx-top">' +
+              '<span class="fx-code"><span class="fx-flag">' + fx.flag + '</span>' + fx.code + '</span>' +
+              '<span class="fx-cname">' + fx.name + '</span>' +
+            '</div>' +
+            '<div class="fx-main-rate">' + mainStr + '</div>' +
+            '<div class="fx-sub-rate">' + subStr + '</div>' +
+          '</td>';
+      }
+      html += '</tr>';
+    }
+    document.getElementById('fx-tbody').innerHTML = html;
+  }
+
   function loadFX() {
     getJSON('https://open.er-api.com/v6/latest/HKD', function (data) {
       if (!data || !data.rates) return;
       fxLoaded = true;
       fxRatesFromHKD = data.rates;
-
-      var html = '';
-      for (var r = 0; r < FX_LIST.length; r += 3) {
-        html += '<tr>';
-        for (var c = 0; c < 3; c++) {
-          var fx = FX_LIST[r + c];
-          var rate = data.rates[fx.code];
-          var mainStr = '--';
-          var subStr = '--';
-          if (rate) {
-            if (fx.mode === 'per100') {
-              mainStr = 'HK$ ' + (100 / rate).toFixed(2);
-              subStr = '每 100 ' + fx.code + ' ｜ HK$1 = ' + fx.sym + rate.toFixed(2);
-            } else if (fx.mode === 'hkdTo') {
-              mainStr = fx.sym + ' ' + rate.toFixed(2);
-              subStr = '每 1 HKD ｜ 100 ' + fx.code + ' = HK$' + (100 / rate).toFixed(2);
-            } else {
-              mainStr = 'HK$ ' + (1 / rate).toFixed(3);
-              subStr = '每 1 ' + fx.code + ' ｜ HK$100 = ' + fx.sym + (100 * rate).toFixed(2);
-            }
-          }
-          html +=
-            '<td class="fx-card">' +
-              '<div class="fx-top">' +
-                '<span class="fx-code"><span class="fx-flag">' + fx.flag + '</span>' + fx.code + '</span>' +
-                '<span class="fx-cname">' + fx.name + '</span>' +
-              '</div>' +
-              '<div class="fx-main-rate">' + mainStr + '</div>' +
-              '<div class="fx-sub-rate">' + subStr + '</div>' +
-            '</td>';
-        }
-        html += '</tr>';
-      }
-      document.getElementById('fx-tbody').innerHTML = html;
+      renderFXGrid();
       updateFXCalculator();
     }, function () {
       document.getElementById('fx-tbody').innerHTML = '<tr><td colspan="3" class="eta-empty">外匯匯率暫時未能載入</td></tr>';
@@ -2154,6 +2291,7 @@
 
   // ==================== BOOTSTRAP ====================
   initTheme();
+  initRotation();
   updateClock();
   loadWeather();
   loadBuses();

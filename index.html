@@ -10,7 +10,7 @@
   <title>HK Daily Dashboard · Kobo &amp; iPad</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e3a5f'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='17' font-weight='bold' fill='%23f4f1ea'%3EK%3C/text%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231e3a5f'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-family='Georgia,serif' font-size='92' font-weight='bold' fill='%23f4f1ea'%3EK%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <main class="page" id="swipe-root">
@@ -34,6 +34,7 @@
           </div>
           <div class="meta-controls">
             <span class="status-dot"></span><span id="sync-status">同步中...</span>
+            <button type="button" class="ctrl-btn" id="rotate-btn" title="切換 Kobo 橫屏／直屏方向">⟳ 橫屏</button>
             <button type="button" class="ctrl-btn" id="theme-btn">◐ 黑白</button>
             <button type="button" class="ctrl-btn" id="refresh-btn">↻ 更新</button>
           </div>
@@ -61,188 +62,206 @@
 
     <!-- ==================== PAGE 1: 總覽 ==================== -->
     <div class="page-panel active" id="panel-0" data-page-index="0">
-      <!-- 1. 香港天氣與三日預報 -->
-      <section class="section-block" aria-label="香港天氣">
-        <div class="section-bar">
-          <span class="section-heading"><span class="section-accent-bar"></span>香港天氣</span>
-          <span class="section-sub">香港天文台即時數據</span>
-        </div>
-        <div class="weather-panel">
-          <div class="weather-layout">
-            <div class="weather-current">
-              <div class="weather-hero-row">
-                <div class="weather-icon-box" id="weather-icon"></div>
-                <div class="weather-reading">
-                  <div class="weather-temp" id="weather-temp">--°</div>
-                  <div class="weather-cond" id="weather-cond">載入天氣中...</div>
+      <div class="land-split">
+        <div class="land-col-left">
+          <!-- 1. 香港天氣與三日預報 -->
+          <section class="section-block" aria-label="香港天氣">
+            <div class="section-bar">
+              <span class="section-heading"><span class="section-accent-bar"></span>香港天氣</span>
+              <span class="section-sub">香港天文台即時數據</span>
+            </div>
+            <div class="weather-panel">
+              <div class="weather-layout">
+                <div class="weather-current">
+                  <div class="weather-hero-row">
+                    <div class="weather-icon-box" id="weather-icon"></div>
+                    <div class="weather-reading">
+                      <div class="weather-temp" id="weather-temp">--°</div>
+                      <div class="weather-cond" id="weather-cond">載入天氣中...</div>
+                    </div>
+                  </div>
+                  <div class="weather-chips">
+                    <div class="w-chip">
+                      <span class="w-chip-label">今日氣溫</span>
+                      <span class="w-chip-val" id="weather-range">-- / --</span>
+                    </div>
+                    <div class="w-chip">
+                      <span class="w-chip-label">相對濕度</span>
+                      <span class="w-chip-val" id="weather-hum">--%</span>
+                    </div>
+                    <div class="w-chip">
+                      <span class="w-chip-label">UV · 降雨</span>
+                      <span class="w-chip-val" id="weather-extra">--</span>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div class="weather-chips">
-                <div class="w-chip">
-                  <span class="w-chip-label">今日氣溫</span>
-                  <span class="w-chip-val" id="weather-range">-- / --</span>
-                </div>
-                <div class="w-chip">
-                  <span class="w-chip-label">相對濕度</span>
-                  <span class="w-chip-val" id="weather-hum">--%</span>
-                </div>
-                <div class="w-chip">
-                  <span class="w-chip-label">UV · 降雨</span>
-                  <span class="w-chip-val" id="weather-extra">--</span>
+
+                <div class="weather-outlook">
+                  <div class="forecast-note" id="forecast-summary">正在讀取天文台預報...</div>
+                  <div class="forecast-cards" id="forecast-cards"></div>
                 </div>
               </div>
             </div>
+          </section>
 
-            <div class="weather-outlook">
-              <div class="forecast-note" id="forecast-summary">正在讀取天文台預報...</div>
-              <div class="forecast-cards" id="forecast-cards"></div>
+          <!-- 2. 巴士實時到站看板 -->
+          <section class="section-block" aria-label="巴士實時到站時間">
+            <div class="section-bar">
+              <span class="section-heading"><span class="section-accent-bar transit"></span>巴士實時班次</span>
+              <span class="section-sub">城巴 CTB · 九巴 KMB 聯營合併</span>
             </div>
-          </div>
+            <div class="bus-panel">
+              <table class="bus-table">
+                <tbody id="bus-tbody">
+                  <tr class="bus-row"><td class="eta-empty">載入巴士班次中...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
-      </section>
 
-      <!-- 2. 巴士實時到站看板 -->
-      <section class="section-block" aria-label="巴士實時到站時間">
-        <div class="section-bar">
-          <span class="section-heading"><span class="section-accent-bar transit"></span>巴士實時班次</span>
-          <span class="section-sub">城巴 CTB · 九巴 KMB 聯營合併</span>
+        <div class="land-col-right">
+          <!-- 3. 美股市場：指數橫幅 + 個股卡片格網 -->
+          <section class="section-block" aria-label="美股市場報價">
+            <div class="section-bar">
+              <span class="section-heading"><span class="section-accent-bar market"></span>美股市場</span>
+              <span class="section-sub">指數 ETF 及核心觀察名單</span>
+            </div>
+            <div class="index-strip" id="index-strip"></div>
+            <table class="equity-grid">
+              <tbody id="equity-tbody"></tbody>
+            </table>
+          </section>
         </div>
-        <div class="bus-panel">
-          <table class="bus-table">
-            <tbody id="bus-tbody">
-              <tr class="bus-row"><td class="eta-empty">載入巴士班次中...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 3. 美股市場：指數橫幅 + 個股卡片格網 -->
-      <section class="section-block" aria-label="美股市場報價">
-        <div class="section-bar">
-          <span class="section-heading"><span class="section-accent-bar market"></span>美股市場</span>
-          <span class="section-sub">指數 ETF 及核心觀察名單</span>
-        </div>
-        <div class="index-strip" id="index-strip"></div>
-        <table class="equity-grid">
-          <tbody id="equity-tbody"></tbody>
-        </table>
-      </section>
+      </div>
     </div>
 
     <!-- ==================== PAGE 2: 即時查詢（美股 ＋ 香港巴士） ==================== -->
     <div class="page-panel" id="panel-1" data-page-index="1">
-      <!-- Ad-hoc 美股查詢 -->
-      <section class="section-block" aria-label="美股即時查詢">
-        <div class="section-bar">
-          <span class="section-heading"><span class="section-accent-bar market"></span>美股即時查詢</span>
-          <span class="section-sub">輸入任何美股代號 · 可一鍵釘選到首頁</span>
-        </div>
-        <div class="tool-panel">
-          <form class="search-form" id="stock-search-form">
-            <input type="text" class="search-input" id="stock-search-input" placeholder="輸入美股代號（如 NVDA、MSFT、META、AMZN）" autocomplete="off" autocapitalize="characters">
-            <button type="submit" class="action-btn primary" id="stock-search-btn">查詢報價</button>
-          </form>
-          <div class="quick-pills" id="stock-quick-pills">
-            <button type="button" class="q-pill" data-sym="NVDA">NVDA</button>
-            <button type="button" class="q-pill" data-sym="MSFT">MSFT</button>
-            <button type="button" class="q-pill" data-sym="META">META</button>
-            <button type="button" class="q-pill" data-sym="GOOGL">GOOGL</button>
-            <button type="button" class="q-pill" data-sym="AMZN">AMZN</button>
-            <button type="button" class="q-pill" data-sym="AMD">AMD</button>
-            <button type="button" class="q-pill" data-sym="BRK.B">BRK.B</button>
-          </div>
-          <div class="lookup-result" id="stock-lookup-result">
-            <div class="lookup-placeholder">輸入或點選上方股票代號，即查即時價格、日內高低並可釘選到首頁。</div>
-          </div>
-          <div class="pinned-bar" id="pinned-stocks-bar"></div>
-        </div>
-      </section>
-
-      <!-- Ad-hoc 香港巴士路線查詢 -->
-      <section class="section-block" aria-label="香港巴士路線即時查詢">
-        <div class="section-bar">
-          <span class="section-heading"><span class="section-accent-bar transit"></span>香港巴士路線查詢</span>
-          <span class="section-sub">支援全港城巴 CTB 及九巴 KMB 路線</span>
-        </div>
-        <div class="tool-panel">
-          <form class="search-form" id="bus-search-form">
-            <div class="seg-group" id="bus-co-group">
-              <button type="button" class="seg-btn active" data-co="ctb">城巴 CTB</button>
-              <button type="button" class="seg-btn" data-co="kmb">九巴 KMB</button>
+      <div class="land-split">
+        <div class="land-col-left">
+          <!-- Ad-hoc 美股查詢 -->
+          <section class="section-block" aria-label="美股即時查詢">
+            <div class="section-bar">
+              <span class="section-heading"><span class="section-accent-bar market"></span>美股即時查詢</span>
+              <span class="section-sub">輸入任何美股代號 · 可一鍵釘選到首頁</span>
             </div>
-            <input type="text" class="search-input bus-route-input" id="bus-route-input" placeholder="路線號（如 968、A11、2A）" autocomplete="off" autocapitalize="characters">
-            <button type="submit" class="action-btn transit-btn" id="bus-route-btn">查詢車站</button>
-          </form>
-          <div class="quick-pills" id="bus-quick-pills">
-            <button type="button" class="q-pill" data-co="ctb" data-route="A11">城巴 A11</button>
-            <button type="button" class="q-pill" data-co="ctb" data-route="101">城巴 101</button>
-            <button type="button" class="q-pill" data-co="kmb" data-route="968">九巴 968</button>
-            <button type="button" class="q-pill" data-co="kmb" data-route="1A">九巴 1A</button>
-            <button type="button" class="q-pill" data-co="ctb" data-route="6">城巴 6</button>
-          </div>
-
-          <div class="bus-dir-row" id="bus-dir-row" style="display:none;">
-            <button type="button" class="dir-tab active" data-dir="outbound" id="bus-dir-out">往終點站 (去程)</button>
-            <button type="button" class="dir-tab" data-dir="inbound" id="bus-dir-in">回程方向</button>
-          </div>
-
-          <div class="bus-stop-picker" id="bus-stop-picker" style="display:none;">
-            <label class="picker-label" for="bus-stop-select">選擇車站：</label>
-            <select class="stop-select" id="bus-stop-select"></select>
-          </div>
-
-          <div class="lookup-result" id="bus-lookup-result">
-            <div class="lookup-placeholder">揀選城巴或九巴並輸入路線號，即可載入沿途車站同實時到站時間，仲可以釘選去首頁。</div>
-          </div>
-          <div class="pinned-bar" id="pinned-buses-bar"></div>
+            <div class="tool-panel">
+              <form class="search-form" id="stock-search-form">
+                <input type="text" class="search-input" id="stock-search-input" placeholder="輸入美股代號（如 NVDA、MSFT、META）" autocomplete="off" autocapitalize="characters">
+                <button type="submit" class="action-btn primary" id="stock-search-btn">查詢報價</button>
+              </form>
+              <div class="quick-pills" id="stock-quick-pills">
+                <button type="button" class="q-pill" data-sym="NVDA">NVDA</button>
+                <button type="button" class="q-pill" data-sym="MSFT">MSFT</button>
+                <button type="button" class="q-pill" data-sym="META">META</button>
+                <button type="button" class="q-pill" data-sym="GOOGL">GOOGL</button>
+                <button type="button" class="q-pill" data-sym="AMZN">AMZN</button>
+                <button type="button" class="q-pill" data-sym="AMD">AMD</button>
+                <button type="button" class="q-pill" data-sym="BRK.B">BRK.B</button>
+              </div>
+              <div class="lookup-result" id="stock-lookup-result">
+                <div class="lookup-placeholder">輸入或點選上方股票代號，即查即時價格、日內高低並可釘選到首頁。</div>
+              </div>
+              <div class="pinned-bar" id="pinned-stocks-bar"></div>
+            </div>
+          </section>
         </div>
-      </section>
+
+        <div class="land-col-right">
+          <!-- Ad-hoc 香港巴士路線查詢 -->
+          <section class="section-block" aria-label="香港巴士路線即時查詢">
+            <div class="section-bar">
+              <span class="section-heading"><span class="section-accent-bar transit"></span>香港巴士路線查詢</span>
+              <span class="section-sub">支援全港城巴 CTB 及九巴 KMB 路線</span>
+            </div>
+            <div class="tool-panel">
+              <form class="search-form" id="bus-search-form">
+                <div class="seg-group" id="bus-co-group">
+                  <button type="button" class="seg-btn active" data-co="ctb">城巴 CTB</button>
+                  <button type="button" class="seg-btn" data-co="kmb">九巴 KMB</button>
+                </div>
+                <input type="text" class="search-input bus-route-input" id="bus-route-input" placeholder="路線號（如 968、A11、2A）" autocomplete="off" autocapitalize="characters">
+                <button type="submit" class="action-btn transit-btn" id="bus-route-btn">查詢車站</button>
+              </form>
+              <div class="quick-pills" id="bus-quick-pills">
+                <button type="button" class="q-pill" data-co="ctb" data-route="A11">城巴 A11</button>
+                <button type="button" class="q-pill" data-co="ctb" data-route="101">城巴 101</button>
+                <button type="button" class="q-pill" data-co="kmb" data-route="968">九巴 968</button>
+                <button type="button" class="q-pill" data-co="kmb" data-route="1A">九巴 1A</button>
+                <button type="button" class="q-pill" data-co="ctb" data-route="6">城巴 6</button>
+              </div>
+
+              <div class="bus-dir-row" id="bus-dir-row" style="display:none;">
+                <button type="button" class="dir-tab active" data-dir="outbound" id="bus-dir-out">往終點站 (去程)</button>
+                <button type="button" class="dir-tab" data-dir="inbound" id="bus-dir-in">回程方向</button>
+              </div>
+
+              <div class="bus-stop-picker" id="bus-stop-picker" style="display:none;">
+                <label class="picker-label" for="bus-stop-select">選擇車站：</label>
+                <select class="stop-select" id="bus-stop-select"></select>
+              </div>
+
+              <div class="lookup-result" id="bus-lookup-result">
+                <div class="lookup-placeholder">揀選城巴或九巴並輸入路線號，即可載入沿途車站同實時到站時間，仲可以釘選去首頁。</div>
+              </div>
+              <div class="pinned-bar" id="pinned-buses-bar"></div>
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
 
     <!-- ==================== PAGE 3: 外匯匯率 ＋ 加密貨幣 ==================== -->
     <div class="page-panel" id="panel-2" data-page-index="2">
-      <!-- 港幣即時外匯匯率 -->
-      <section class="section-block" aria-label="港幣外匯匯率">
-        <div class="section-bar">
-          <span class="section-heading"><span class="section-accent-bar"></span>港幣外匯匯率</span>
-          <span class="section-sub" id="fx-updated-sub">即時市場參考價 · HKD 基準</span>
+      <div class="land-split">
+        <div class="land-col-left">
+          <!-- 港幣即時外匯匯率 -->
+          <section class="section-block" aria-label="港幣外匯匯率">
+            <div class="section-bar">
+              <span class="section-heading"><span class="section-accent-bar"></span>港幣外匯匯率</span>
+              <span class="section-sub" id="fx-updated-sub">即時市場參考價 · HKD 基準</span>
+            </div>
+            <div class="tool-panel fx-calc-bar">
+              <div class="fx-calc-row">
+                <span class="fx-calc-label">快速換算</span>
+                <input type="number" class="search-input fx-amount-input" id="fx-amount-input" value="1000" min="0" step="any">
+                <select class="stop-select fx-ccy-select" id="fx-ccy-select">
+                  <option value="HKD">HKD 港元</option>
+                  <option value="JPY">JPY 日圓</option>
+                  <option value="USD">USD 美元</option>
+                  <option value="GBP">GBP 英鎊</option>
+                  <option value="EUR">EUR 歐元</option>
+                  <option value="CNY">CNY 人民幣</option>
+                  <option value="TWD">TWD 新台幣</option>
+                </select>
+                <span class="fx-calc-eq">=</span>
+                <span class="fx-calc-out" id="fx-calc-out">--</span>
+              </div>
+            </div>
+            <table class="fx-grid">
+              <tbody id="fx-tbody">
+                <tr><td colspan="3" class="eta-empty">載入外匯匯率中...</td></tr>
+              </tbody>
+            </table>
+          </section>
         </div>
-        <div class="tool-panel fx-calc-bar">
-          <div class="fx-calc-row">
-            <span class="fx-calc-label">快速換算</span>
-            <input type="number" class="search-input fx-amount-input" id="fx-amount-input" value="1000" min="0" step="any">
-            <select class="stop-select fx-ccy-select" id="fx-ccy-select">
-              <option value="HKD">HKD 港元</option>
-              <option value="JPY">JPY 日圓</option>
-              <option value="USD">USD 美元</option>
-              <option value="GBP">GBP 英鎊</option>
-              <option value="EUR">EUR 歐元</option>
-              <option value="CNY">CNY 人民幣</option>
-              <option value="TWD">TWD 新台幣</option>
-            </select>
-            <span class="fx-calc-eq">=</span>
-            <span class="fx-calc-out" id="fx-calc-out">--</span>
-          </div>
-        </div>
-        <table class="fx-grid">
-          <tbody id="fx-tbody">
-            <tr><td colspan="3" class="eta-empty">載入外匯匯率中...</td></tr>
-          </tbody>
-        </table>
-      </section>
 
-      <!-- 加密貨幣即時報價 -->
-      <section class="section-block" aria-label="加密貨幣即時報價">
-        <div class="section-bar">
-          <span class="section-heading"><span class="section-accent-bar market"></span>加密貨幣 24H</span>
-          <span class="section-sub">Coinbase 即時現貨價 (USD)</span>
+        <div class="land-col-right">
+          <!-- 加密貨幣即時報價 -->
+          <section class="section-block" aria-label="加密貨幣即時報價">
+            <div class="section-bar">
+              <span class="section-heading"><span class="section-accent-bar market"></span>加密貨幣 24H</span>
+              <span class="section-sub">Coinbase 即時現貨價 (USD)</span>
+            </div>
+            <table class="crypto-grid">
+              <tbody id="crypto-tbody">
+                <tr><td colspan="2" class="eta-empty">載入加密貨幣報價中...</td></tr>
+              </tbody>
+            </table>
+          </section>
         </div>
-        <table class="crypto-grid">
-          <tbody id="crypto-tbody">
-            <tr><td colspan="2" class="eta-empty">載入加密貨幣報價中...</td></tr>
-          </tbody>
-        </table>
-      </section>
+      </div>
     </div>
 
     <!-- ==================== PAGE 4: 航班動態（飛常準 VariFlight 風格） ==================== -->
@@ -294,39 +313,45 @@
           <span class="section-sub">1900–2100 農曆 · 天干地支 · 二十四節氣</span>
         </div>
 
-        <!-- 所選日期干支與節氣詳情卡 -->
-        <div class="cal-hero-card" id="cal-hero-card"></div>
-
-        <!-- 互動全月萬年曆 -->
-        <div class="cal-board">
-          <div class="cal-controls">
-            <div class="cal-controls-left">
-              <button type="button" class="ctrl-btn cal-nav-btn" id="cal-prev-month">‹ 上月</button>
-              <select class="stop-select cal-select" id="cal-year-select" aria-label="選擇年份"></select>
-              <select class="stop-select cal-select" id="cal-month-select" aria-label="選擇月份"></select>
-              <button type="button" class="ctrl-btn cal-nav-btn" id="cal-next-month">下月 ›</button>
-            </div>
-            <div class="cal-controls-right">
-              <button type="button" class="action-btn cal-today-btn" id="cal-today-btn">返回今日</button>
-            </div>
+        <div class="land-split cal-land-split">
+          <div class="land-col-left cal-land-left">
+            <!-- 所選日期干支與節氣詳情卡 -->
+            <div class="cal-hero-card" id="cal-hero-card"></div>
           </div>
 
-          <table class="cal-table" aria-label="月曆格網">
-            <thead>
-              <tr>
-                <th class="wknd">日</th>
-                <th>一</th>
-                <th>二</th>
-                <th>三</th>
-                <th>四</th>
-                <th>五</th>
-                <th class="wknd">六</th>
-              </tr>
-            </thead>
-            <tbody id="cal-grid-tbody"></tbody>
-          </table>
+          <div class="land-col-right cal-land-right">
+            <!-- 互動全月萬年曆 -->
+            <div class="cal-board">
+              <div class="cal-controls">
+                <div class="cal-controls-left">
+                  <button type="button" class="ctrl-btn cal-nav-btn" id="cal-prev-month">‹ 上月</button>
+                  <select class="stop-select cal-select" id="cal-year-select" aria-label="選擇年份"></select>
+                  <select class="stop-select cal-select" id="cal-month-select" aria-label="選擇月份"></select>
+                  <button type="button" class="ctrl-btn cal-nav-btn" id="cal-next-month">下月 ›</button>
+                </div>
+                <div class="cal-controls-right">
+                  <button type="button" class="action-btn cal-today-btn" id="cal-today-btn">返回今日</button>
+                </div>
+              </div>
 
-          <div class="cal-month-terms" id="cal-month-terms"></div>
+              <table class="cal-table" aria-label="月曆格網">
+                <thead>
+                  <tr>
+                    <th class="wknd">日</th>
+                    <th>一</th>
+                    <th>二</th>
+                    <th>三</th>
+                    <th>四</th>
+                    <th>五</th>
+                    <th class="wknd">六</th>
+                  </tr>
+                </thead>
+                <tbody id="cal-grid-tbody"></tbody>
+              </table>
+
+              <div class="cal-month-terms" id="cal-month-terms"></div>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -348,7 +373,7 @@
 
   </main>
 
-  <script src="lunar.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="lunar.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
