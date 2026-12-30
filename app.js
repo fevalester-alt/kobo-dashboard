@@ -3,7 +3,7 @@
   'use strict';
 
   var FINNHUB_KEY = 'dcp8779r01qmk0lug2t0dcp8779r01qmk0lug2tg';
-  var TOTAL_PAGES = 7;
+  var TOTAL_PAGES = 8;
   var currentPage = 0;
 
   var DEFAULT_BUS_ROUTES = [
@@ -367,6 +367,7 @@
     if (!skipGridRerender && prevLand !== isLandscapeMode) {
       renderMarketFromCache();
       if (fxRatesFromHKD) renderFXGrid();
+      if (cashmateDataCache) renderCashMateUI();
     }
   }
 
@@ -444,6 +445,8 @@
         markTrendAlertsSeen(trendsDataCache.alerts);
       }
       if (!trendsLoaded) loadSocialTrends(false);
+    } else if (next === 7) {
+      if (!cashmateLoaded) loadCashMate();
     }
   }
 
@@ -526,10 +529,12 @@
       if (ev.keyCode === 39) switchPage(currentPage + 1);
     };
 
-    // Restore saved page (or deep-link #trends from push notification)
+    // Restore saved page (or deep-link #trends / #finance)
     var savedPage = parseInt(storageGet('kobo_dash_page', '0'), 10);
     if (window.location && window.location.hash === '#trends') {
       savedPage = 6;
+    } else if (window.location && (window.location.hash === '#finance' || window.location.hash === '#cashmate')) {
+      savedPage = 7;
     }
     if (isNaN(savedPage) || savedPage < 0 || savedPage >= TOTAL_PAGES) savedPage = 0;
     switchPage(savedPage);
@@ -2749,6 +2754,205 @@
     syncPushSettingsUI();
   }
 
+  // ==================== PAGE 8: CASHMATE FINANCE RESEARCH ====================
+  var cashmateLoaded = false;
+  var cashmateDataCache = null;
+  var cashmateFilter = 'all';
+  var cashmateExpanded = false;
+
+  function matchesCashMateFilter(art, filter) {
+    if (!filter || filter === 'all') return true;
+    if (filter === '深度研究' || filter === '美股週報') {
+      return art.section === filter;
+    }
+    var hay = ((art.fullTitle || art.title || '') + ' ' + (art.summary || '') + ' ' + (art.topics ? art.topics.join(' ') : '') + ' ' + (art.tickers ? art.tickers.join(' ') : '')).toLowerCase();
+    if (filter === 'ai') {
+      return /ai|晶片|半導體|nvidia|nvda|openai|anthropic|claude|gemini|amd|intc|tsm|算力|數據中心/.test(hay);
+    }
+    if (filter === 'macro') {
+      return /利率|聯儲局|美債|樓市|按揭|hibor|日圓|油價|通脹|關稅|中美|英倫銀行|債息|宏觀/.test(hay);
+    }
+    if (filter === 'crypto') {
+      return /比特幣|bitcoin|btc|eth|mstr|coin|ibit|加密|幣/.test(hay);
+    }
+    return true;
+  }
+
+  function buildCashMateTagsHTML(art, maxTickers) {
+    var html = '';
+    var topics = art.topics || [];
+    for (var i = 0; i < topics.length && i < 3; i++) {
+      html += '<span class="cm-topic-tag">' + escapeHTML(topics[i]) + '</span>';
+    }
+    var tickers = art.tickers || [];
+    var limitT = maxTickers || 4;
+    for (var j = 0; j < tickers.length && j < limitT; j++) {
+      html += '<button type="button" class="cm-ticker-pill" data-cm-ticker="' + escapeHTML(tickers[j]) + '">$' + escapeHTML(tickers[j]) + '</button>';
+    }
+    return html;
+  }
+
+  function bindCashMateTickerButtons(container) {
+    if (!container) return;
+    var btns = container.getElementsByTagName('button');
+    for (var i = 0; i < btns.length; i++) {
+      (function (btn) {
+        var tkr = btn.getAttribute('data-cm-ticker');
+        if (tkr) {
+          btn.onclick = function () {
+            switchPage(2);
+            lookupStock(tkr);
+          };
+        }
+      })(btns[i]);
+    }
+  }
+
+  function renderCashMateUI() {
+    var heroEl = document.getElementById('cashmate-hero');
+    var listEl = document.getElementById('cashmate-list-wrap');
+    var moreBtn = document.getElementById('cashmate-more-btn');
+    if (!heroEl || !listEl || !cashmateDataCache) return;
+
+    var all = cashmateDataCache.articles || [];
+    var filtered = [];
+    for (var i = 0; i < all.length; i++) {
+      if (matchesCashMateFilter(all[i], cashmateFilter)) {
+        filtered.push(all[i]);
+      }
+    }
+
+    if (!filtered.length) {
+      heroEl.innerHTML = '<div class="eta-empty">此分類暫無相符文章，請切換其他主題。</div>';
+      listEl.innerHTML = '';
+      if (moreBtn) moreBtn.style.display = 'none';
+      return;
+    }
+
+    // Featured #1 article hero card
+    var lead = filtered[0];
+    var leadSecCls = lead.section === '美股週報' ? 'cm-sec-pill weekly' : 'cm-sec-pill';
+    heroEl.innerHTML =
+      '<div class="cm-hero-meta">' +
+        '<div class="cm-hero-left">' +
+          '<span class="' + leadSecCls + '">' + escapeHTML(lead.section || '深度研究') + '</span>' +
+          '<span class="cm-latest-pill">最新研究</span>' +
+        '</div>' +
+        '<div class="cm-hero-right">' + escapeHTML(lead.dateLabel || lead.shortDate || '') + '</div>' +
+      '</div>' +
+      '<a class="cm-hero-title" href="' + escapeHTML(lead.url) + '" target="_blank" rel="noopener">' + escapeHTML(lead.title) + '</a>' +
+      (lead.subtitle ? '<div class="cm-hero-sub">' + escapeHTML(lead.subtitle) + '</div>' : '') +
+      (lead.summary ? '<div class="cm-hero-desc">' + escapeHTML(lead.summary) + '</div>' : '') +
+      '<div class="cm-tags-bar">' +
+        '<div class="cm-tags-left">' + buildCashMateTagsHTML(lead, 5) + '</div>' +
+        '<div class="cm-tags-right"><a class="cm-read-link" href="' + escapeHTML(lead.url) + '" target="_blank" rel="noopener">閱讀全文 ↗</a></div>' +
+      '</div>';
+    bindCashMateTickerButtons(heroEl);
+
+    // Remaining articles grid (2 cols in landscape, 1 col in portrait)
+    var rest = filtered.slice(1);
+    var showLimit = cashmateExpanded ? rest.length : 8;
+    var visible = rest.slice(0, showLimit);
+    var cols = isLandscapeMode ? 2 : 1;
+
+    var html = '';
+    if (visible.length > 0) {
+      html += '<table class="cm-grid-table"><tbody>';
+      for (var r = 0; r < visible.length; r += cols) {
+        html += '<tr>';
+        for (var c = 0; c < cols; c++) {
+          var a = visible[r + c];
+          if (a) {
+            var secCls = a.section === '美股週報' ? 'cm-sec-pill weekly' : 'cm-sec-pill';
+            html +=
+              '<td class="cm-card-cell">' +
+                '<div class="cm-card-top">' +
+                  '<div class="cm-hero-left"><span class="' + secCls + '">' + escapeHTML(a.section || '深度研究') + '</span></div>' +
+                  '<div class="cm-card-date">' + escapeHTML(a.dateLabel || a.shortDate || '') + '</div>' +
+                '</div>' +
+                '<a class="cm-card-title" href="' + escapeHTML(a.url) + '" target="_blank" rel="noopener">' + escapeHTML(a.title) + '</a>' +
+                (a.subtitle ? '<div class="cm-card-sub">' + escapeHTML(a.subtitle) + '</div>' : '') +
+                (a.summary ? '<div class="cm-card-desc">' + escapeHTML(a.summary) + '</div>' : '') +
+                '<div>' + buildCashMateTagsHTML(a, 4) + '</div>' +
+              '</td>';
+          } else {
+            html += '<td class="cm-card-cell" style="visibility:hidden;border:none;background:transparent;"></td>';
+          }
+        }
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+    }
+
+    listEl.innerHTML = html;
+    bindCashMateTickerButtons(listEl);
+
+    if (moreBtn) {
+      if (rest.length > 8) {
+        moreBtn.style.display = 'inline-block';
+        moreBtn.innerHTML = cashmateExpanded
+          ? '收起較早文章 ▲'
+          : ('顯示更多文章（共 ' + filtered.length + ' 篇）▾');
+      } else {
+        moreBtn.style.display = 'none';
+      }
+    }
+  }
+
+  function loadCashMate() {
+    var url = 'data/cashmate.json?t=' + (new Date().getTime());
+    getJSON(url, function (data) {
+      cashmateLoaded = true;
+      cashmateDataCache = data;
+      var sub = document.getElementById('cashmate-updated-sub');
+      if (sub && data && data.updatedLabel) {
+        sub.innerHTML = '更新：' + escapeHTML(data.updatedLabel) + ' · ' + (data.count || 0) + ' 篇';
+      }
+      renderCashMateUI();
+    }, function () {
+      var heroEl = document.getElementById('cashmate-hero');
+      if (heroEl && !cashmateDataCache) {
+        heroEl.innerHTML = '<div class="eta-empty">暫時未能載入 CashMate 文章，請點擊「原站 ↗」直接瀏覽。</div>';
+      }
+    });
+  }
+
+  function initCashMatePage() {
+    var fBar = document.getElementById('cashmate-filter-bar');
+    if (fBar) {
+      var pills = fBar.getElementsByTagName('button');
+      for (var i = 0; i < pills.length; i++) {
+        (function (btn) {
+          btn.onclick = function () {
+            cashmateFilter = btn.getAttribute('data-cmcat') || 'all';
+            cashmateExpanded = false;
+            for (var k = 0; k < pills.length; k++) {
+              pills[k].className = pills[k] === btn ? 'q-pill active-pill' : 'q-pill';
+            }
+            renderCashMateUI();
+          };
+        })(pills[i]);
+      }
+    }
+
+    var moreBtn = document.getElementById('cashmate-more-btn');
+    if (moreBtn) {
+      moreBtn.onclick = function () {
+        cashmateExpanded = !cashmateExpanded;
+        renderCashMateUI();
+      };
+    }
+
+    var refBtn = document.getElementById('cashmate-refresh-btn');
+    if (refBtn) {
+      refBtn.onclick = function () {
+        var sub = document.getElementById('cashmate-updated-sub');
+        if (sub) sub.innerHTML = '正在刷新文章...';
+        loadCashMate();
+      };
+    }
+  }
+
   // ==================== SILENT BACKGROUND AUTO-REFRESH ====================
   function refreshAllSilent() {
     updateClock();
@@ -2768,6 +2972,7 @@
       loadBuses();
       loadMarkets();
       loadSocialTrends(currentPage === 6);
+      if (cashmateLoaded || currentPage === 7) loadCashMate();
       if (fxLoaded || currentPage === 3) loadFX();
       if (cryptoLoaded || currentPage === 3) loadCrypto();
       if (flightLoaded && currentPage === 4) {
@@ -2782,6 +2987,7 @@
     setInterval(loadWeather, 300000);
     setInterval(function () { if (fxLoaded) loadFX(); }, 600000);
     setInterval(function () { loadSocialTrends(false); }, 600000);
+    setInterval(function () { if (cashmateLoaded) loadCashMate(); }, 600000);
   }
 
   function initFXCalculator() {
@@ -2801,6 +3007,7 @@
   initFlightPage();
   initPerpetualCalendar();
   initSocialTrendsPage();
+  initCashMatePage();
   initNavigation();
   loadSocialTrends(false);
   initAutoRefresh();

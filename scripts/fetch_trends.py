@@ -21,10 +21,12 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT_DIR, 'data')
 OUT_PATH = os.path.join(DATA_DIR, 'trends.json')
+CASHMATE_PATH = os.path.join(DATA_DIR, 'cashmate.json')
 DASHBOARD_URL = 'https://fevalester-alt.github.io/kobo-dashboard/#trends'
 
 HKT = timezone(timedelta(hours=8))
@@ -409,6 +411,93 @@ def send_telegram_push(alerts, bot_token, chat_id):
         return False
 
 
+def fetch_cashmate_articles(limit=30):
+    items = []
+    non_tickers = {'AI', 'IPO', 'ETF', 'GDP', 'CPI', 'FED', 'USD', 'HKD', 'GBP', 'JPY', 'EUR', 'PCE', 'FOMC', 'USA', 'HK', 'UK'}
+    try:
+        raw = http_get('https://www.cashmate.hk/rss.xml', timeout=12)
+        root = ET.fromstring(raw)
+        for it in root.findall('./channel/item'):
+            title = clean_text(it.findtext('title'))
+            link = clean_text(it.findtext('link'))
+            desc = clean_text(it.findtext('description'))
+            pub_raw = clean_text(it.findtext('pubDate'))
+            if not title or not link:
+                continue
+
+            cats = [clean_text(c.text) for c in it.findall('category') if c.text and clean_text(c.text)]
+            primary = cats[0] if cats else '深度研究'
+            # Keep finance research & weekly reports (cashmate.hk/finance + weekly)
+            if primary not in ('深度研究', '美股週報', '知識庫', '宏觀分析'):
+                continue
+
+            topics = []
+            tickers = []
+            for c in cats[1:]:
+                if re.match(r'^[A-Z]{1,5}(?:\.[A-Z])?$', c) and c not in non_tickers:
+                    if c not in tickers:
+                        tickers.append(c)
+                else:
+                    if c not in topics:
+                        topics.append(c)
+
+            date_label = ''
+            short_date = ''
+            if pub_raw:
+                try:
+                    dt = parsedate_to_datetime(pub_raw).astimezone(HKT)
+                    date_label = dt.strftime('%Y年%m月%d日')
+                    short_date = dt.strftime('%m/%d')
+                except Exception:
+                    date_label = pub_raw[:16]
+                    short_date = date_label
+
+            # Split main title & subtitle if pipe separator exists
+            main_title = title
+            subtitle = ''
+            if '｜' in title:
+                parts = title.split('｜', 1)
+                main_title = parts[0].strip()
+                subtitle = parts[1].strip()
+
+            items.append({
+                'id': link.rstrip('/').split('/')[-1],
+                'title': main_title,
+                'subtitle': subtitle,
+                'fullTitle': title,
+                'summary': desc,
+                'section': primary,
+                'topics': topics[:4],
+                'tickers': tickers[:5],
+                'dateLabel': date_label,
+                'shortDate': short_date,
+                'url': link,
+            })
+            if len(items) >= limit:
+                break
+    except Exception as exc:
+        print(f'[WARN] CashMate RSS failed: {exc}', file=sys.stderr)
+    return items
+
+
+def save_cashmate_snapshot(now_hkt):
+    articles = fetch_cashmate_articles(limit=30)
+    if not articles and os.path.exists(CASHMATE_PATH):
+        print('[WARN] Keeping existing cashmate.json snapshot', file=sys.stderr)
+        return
+    payload = {
+        'updatedAt': now_hkt.isoformat(timespec='seconds'),
+        'updatedLabel': now_hkt.strftime('%m月%d日 %H:%M HKT'),
+        'source': 'cashmate.hk',
+        'sourceUrl': 'https://www.cashmate.hk/finance',
+        'count': len(articles),
+        'articles': articles,
+    }
+    with open(CASHMATE_PATH, 'w', encoding='utf-8') as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f'[OK] Saved {CASHMATE_PATH}: Articles={len(articles)}')
+
+
 def main():
     os.makedirs(DATA_DIR, exist_ok=True)
     now_hkt = datetime.now(HKT)
@@ -506,6 +595,8 @@ def main():
         f"[OK] Saved {OUT_PATH}: HK={len(hk_items)}, Global={len(global_items)}, "
         f"Finance={len(finance_items)}, NewAlerts={len(new_alerts)}, PushSent={push_sent}"
     )
+
+    save_cashmate_snapshot(now_hkt)
 
 
 if __name__ == '__main__':

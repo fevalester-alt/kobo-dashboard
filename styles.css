@@ -807,12 +807,12 @@ html, body {
 .nav-tab {
   display: inline-block;
   position: relative;
-  width: 14.28%;
+  width: 12.5%;
   background: transparent;
   border: none;
   border-radius: 4px;
-  padding: 7px 2px;
-  font-size: 12px;
+  padding: 7px 1px;
+  font-size: 11.5px;
   font-weight: 700;
   color: #5c6370;
   cursor: pointer;
@@ -2953,6 +2953,289 @@ body.theme-mono .trends-breaking-title {
 body.theme-mono .trend-surge-pill,
 body.theme-mono .trend-badge,
 body.theme-mono .trend-quote-btn {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+}
+
+/* ==================== PAGE 8: CASHMATE FINANCE RESEARCH ==================== */
+.section-accent-bar.research-accent {
+  background-color: #8c5a14;
+}
+
+.cm-ext-btn {
+  text-decoration: none;
+  vertical-align: middle;
+}
+
+.cm-hero-card {
+  background-color: #ffffff;
+  border: 1px solid #d5cfc3;
+  border-top: 3px solid #8c5a14;
+  border-radius: 4px;
+  padding: 13px 15px;
+  margin-bottom: 10px;
+}
+
+.cm-hero-meta {
+  display: table;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.cm-hero-left {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.cm-hero-right {
+  display: table-cell;
+  text-align: right;
+  vertical-align: middle;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5c6370;
+}
+
+.cm-sec-pill {
+  display: inline-block;
+  background-color: #8c5a14;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 2px;
+  margin-right: 6px;
+  letter-spacing: 0.4px;
+}
+
+.cm-sec-pill.weekly {
+  background-color: #1e3a5f;
+}
+
+.cm-latest-pill {
+  display: inline-block;
+  background-color: #fbf3e4;
+  color: #8c5a14;
+  border: 1px solid #e2c799;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+
+.cm-hero-title {
+  display: block;
+  font-family: Georgia, "Noto Serif CJK TC", "Songti TC", serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: #161a20;
+  text-decoration: none;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.cm-hero-title:hover {
+  text-decoration: underline;
+  color: #8c5a14;
+}
+
+.cm-hero-sub {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #8c5a14;
+  margin-bottom: 6px;
+}
+
+.cm-hero-desc {
+  font-size: 12.5px;
+  color: #3d4450;
+  line-height: 1.48;
+  margin-bottom: 9px;
+}
+
+.cm-tags-bar {
+  display: table;
+  width: 100%;
+}
+
+.cm-tags-left {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.cm-tags-right {
+  display: table-cell;
+  width: 96px;
+  text-align: right;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.cm-topic-tag {
+  display: inline-block;
+  background-color: #f2efe8;
+  color: #4f5663;
+  border: 1px solid #dcd6ca;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 2px;
+  margin-right: 4px;
+  margin-bottom: 3px;
+}
+
+.cm-ticker-pill {
+  display: inline-block;
+  background-color: #eef5f0;
+  color: #185c3a;
+  border: 1px solid #9ccab0;
+  border-radius: 3px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-right: 4px;
+  margin-bottom: 3px;
+  font-family: inherit;
+}
+
+.cm-ticker-pill:active {
+  background-color: #185c3a;
+  color: #ffffff;
+}
+
+.cm-read-link {
+  display: inline-block;
+  background-color: #161a20;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 3px;
+  text-decoration: none;
+}
+
+.cm-grid-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 8px 8px;
+  margin: -8px 0 0 -8px;
+  width: calc(100% + 16px);
+  table-layout: fixed;
+}
+
+.cm-card-cell {
+  background-color: #ffffff;
+  border: 1px solid #d5cfc3;
+  border-radius: 4px;
+  padding: 10px 12px;
+  vertical-align: top;
+}
+
+.cm-card-top {
+  display: table;
+  width: 100%;
+  margin-bottom: 5px;
+}
+
+.cm-card-date {
+  display: table-cell;
+  text-align: right;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6b7280;
+  vertical-align: middle;
+}
+
+.cm-card-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #161a20;
+  text-decoration: none;
+  line-height: 1.32;
+  margin-bottom: 3px;
+}
+
+.cm-card-title:hover {
+  text-decoration: underline;
+  color: #8c5a14;
+}
+
+.cm-card-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7a5216;
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.cm-card-desc {
+  font-size: 11.5px;
+  color: #4f5663;
+  line-height: 1.42;
+  margin-bottom: 7px;
+}
+
+.cm-footer-row {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.cm-more-btn {
+  padding: 6px 18px;
+  font-size: 12px;
+  margin: 0 0 8px 0;
+}
+
+.cm-attribution {
+  font-size: 10.5px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.cm-attribution a {
+  color: #8c5a14;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+body.is-landscape .cm-hero-card {
+  padding: 10px 13px;
+  margin-bottom: 8px;
+}
+
+body.is-landscape .cm-hero-title {
+  font-size: 17px;
+}
+
+body.is-landscape .cm-card-cell {
+  padding: 8px 11px;
+}
+
+/* Monochrome E-Ink overrides for Page 8 */
+body.theme-mono .section-accent-bar.research-accent,
+body.theme-mono .cm-sec-pill,
+body.theme-mono .cm-read-link {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+body.theme-mono .cm-hero-card {
+  border-top-color: #000000 !important;
+}
+
+body.theme-mono .cm-hero-sub,
+body.theme-mono .cm-card-sub,
+body.theme-mono .cm-attribution a {
+  color: #000000 !important;
+}
+
+body.theme-mono .cm-latest-pill,
+body.theme-mono .cm-ticker-pill,
+body.theme-mono .cm-topic-tag {
   background-color: #ffffff !important;
   color: #000000 !important;
   border: 1px solid #000000 !important;

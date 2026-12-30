@@ -1,0 +1,665 @@
+{
+  "updatedAt": "2026-12-30T09:52:43+08:00",
+  "updatedLabel": "12月30日 09:52 HKT",
+  "source": "cashmate.hk",
+  "sourceUrl": "https://www.cashmate.hk/finance",
+  "count": 30,
+  "articles": [
+    {
+      "id": "google-gemini-code-theft",
+      "title": "Google 被偷嘅唔係你個 Gmail,係 Gemini 個「腦」?",
+      "subtitle": "持 Google 股要等佢答一條問題",
+      "fullTitle": "Google 被偷嘅唔係你個 Gmail,係 Gemini 個「腦」?｜持 Google 股要等佢答一條問題",
+      "summary": "Alphabet 申報 Gemini 4 兩個模型程式碼聖誕假期被複製,Google 話未見用戶資料被取;GOOGL 當日跌 1.59%,Okta 升 4.99%,權重有冇被偷仍未交代。",
+      "section": "深度研究",
+      "topics": [
+        "AI"
+      ],
+      "tickers": [
+        "GOOGL",
+        "OKTA",
+        "CRWD",
+        "PANW",
+        "FTNT"
+      ],
+      "dateLabel": "2026年12月30日",
+      "shortDate": "12/30",
+      "url": "https://www.cashmate.hk/post/google-gemini-code-theft"
+    },
+    {
+      "id": "hsbc-call-and-collect-hk-mortgage",
+      "title": "滙豐一日四宗樓按官司!樓市冇爆煲,點解偏偏而家收數?",
+      "subtitle": "準時供樓要驚嘅唔係 call loan",
+      "fullTitle": "滙豐一日四宗樓按官司!樓市冇爆煲,點解偏偏而家收數?｜準時供樓要驚嘅唔係 call loan",
+      "summary": "負資產九個月少咗八成、拖欠比率得 0.10%,滙豐卻入稟追內房同斷供戶;一個月 HIBOR 升穿 4 厘,H 按已頂格 3.375%,準時供樓嘅人要睇 P。",
+      "section": "深度研究",
+      "topics": [
+        "樓市",
+        "利率"
+      ],
+      "tickers": [
+        "HSBC",
+        "EWH",
+        "FXI"
+      ],
+      "dateLabel": "2026年12月29日",
+      "shortDate": "12/29",
+      "url": "https://www.cashmate.hk/post/hsbc-call-and-collect-hk-mortgage"
+    },
+    {
+      "id": "saylor-buy-all-bitcoin-strc-buyback",
+      "title": "比特幣最大企業買家話要買晒所有新幣",
+      "subtitle": "佢實際買嘅未夠三成，你揸 MSTR 幫邊個埋單？",
+      "fullTitle": "比特幣最大企業買家話要買晒所有新幣｜佢實際買嘅未夠三成，你揸 MSTR 幫邊個埋單？",
+      "summary": "Saylor 話要買晒剩低比特幣，但 Strategy 三星期回購 STRC 用 9.28 億美元、買幣只得 1.16 億；2,500 粒未夠同期新幣三成。",
+      "section": "深度研究",
+      "topics": [
+        "比特幣"
+      ],
+      "tickers": [
+        "MSTR",
+        "STRC",
+        "IBIT",
+        "COIN",
+        "MARA"
+      ],
+      "dateLabel": "2026年12月28日",
+      "shortDate": "12/28",
+      "url": "https://www.cashmate.hk/post/saylor-buy-all-bitcoin-strc-buyback"
+    },
+    {
+      "id": "amazon-altman-film-anthropic-stake",
+      "title": "ChatGPT 老闆傳記片被 Amazon 放棄",
+      "subtitle": "你揸 Amazon,盈利原來跟住 3,000 億美元 Claude 上落?",
+      "fullTitle": "ChatGPT 老闆傳記片被 Amazon 放棄｜你揸 Amazon,盈利原來跟住 3,000 億美元 Claude 上落?",
+      "summary": "Amazon 放棄講 Altman 嘅電影,但佢手上 Claude 母公司 Anthropic 股值約 3,041 億美元、約佔市值十分一;OpenAI 承諾用 1,380 億美元 AWS 雲端,年化收入卻停喺約 500 億美元。",
+      "section": "深度研究",
+      "topics": [
+        "Anthropic",
+        "OpenAI",
+        "IPO"
+      ],
+      "tickers": [
+        "AMZN",
+        "ANT",
+        "MSFT",
+        "GOOGL",
+        "ORCL"
+      ],
+      "dateLabel": "2026年12月27日",
+      "shortDate": "12/27",
+      "url": "https://www.cashmate.hk/post/amazon-altman-film-anthropic-stake"
+    },
+    {
+      "id": "us-stock-weekly-2026-12-24",
+      "title": "標普升 1.77%、費半跌 4.69%：一條 331 比 0 嘅法案，將晶片同稀土推去兩個極端【美股週報 12/21–12/24】",
+      "subtitle": "",
+      "fullTitle": "標普升 1.77%、費半跌 4.69%：一條 331 比 0 嘅法案，將晶片同稀土推去兩個極端【美股週報 12/21–12/24】",
+      "summary": "美股週報 12/21–12/24：晶片出口管制法案 331 比 0 通過，SOXX 跌 4.69%、SPY 升 1.77%；MP 升 18.37%，核心 PCE 3.4%，10 年期美債 5.04%。",
+      "section": "美股週報",
+      "topics": [
+        "AI 晶片",
+        "中美",
+        "聯儲局",
+        "美債"
+      ],
+      "tickers": [
+        "NVDA",
+        "CDNS",
+        "MP",
+        "AMAT",
+        "VST"
+      ],
+      "dateLabel": "2026年12月26日",
+      "shortDate": "12/26",
+      "url": "https://www.cashmate.hk/post/us-stock-weekly-2026-12-24"
+    },
+    {
+      "id": "tesla-cybercab-private-owner-subscription",
+      "title": "Tesla Cybercab 首交:$29,990 買咗都唔係你話事?",
+      "subtitle": "你嘅 Tesla 股押緊邊注",
+      "fullTitle": "Tesla Cybercab 首交:$29,990 買咗都唔係你話事?｜你嘅 Tesla 股押緊邊注",
+      "summary": "Cybercab 車價 $29,990,但唔交每月 $299 訂閱就唔郁,仲唔准接客;Musk 話月費應該約 $115。FSD 訂閱 174 萬,Tesla 年初至今跌 12.5%。",
+      "section": "深度研究",
+      "topics": [
+        "AI"
+      ],
+      "tickers": [
+        "TSLA",
+        "UBER",
+        "LYFT",
+        "GOOGL",
+        "RIVN"
+      ],
+      "dateLabel": "2026年12月26日",
+      "shortDate": "12/26",
+      "url": "https://www.cashmate.hk/post/tesla-cybercab-private-owner-subscription"
+    },
+    {
+      "id": "intel-tencent-alibaba-china-chip-export-bill",
+      "title": "Intel 執到騰訊阿里 200 萬粒大單?特朗普話唔否決晶片法案,你手上嘅 Intel 幾時先食到?",
+      "subtitle": "",
+      "fullTitle": "Intel 執到騰訊阿里 200 萬粒大單?特朗普話唔否決晶片法案,你手上嘅 Intel 幾時先食到?",
+      "summary": "字節、阿里、騰訊承諾買超過 200 萬粒 Intel 晶片,但仲未落確實訂單;消息日 Intel 跌 3.9%,2027 年第二季先量產,法案設 50% 對華上限。",
+      "section": "深度研究",
+      "topics": [
+        "AI 晶片",
+        "中美"
+      ],
+      "tickers": [
+        "INTC",
+        "NVDA",
+        "AMD",
+        "BABA",
+        "TCEHY"
+      ],
+      "dateLabel": "2026年12月25日",
+      "shortDate": "12/25",
+      "url": "https://www.cashmate.hk/post/intel-tencent-alibaba-china-chip-export-bill"
+    },
+    {
+      "id": "china-rare-earth-ban-chip-equipment",
+      "title": "中國考慮禁稀土,稀土股點解升完即跌?北京要卡嘅唔係礦,係你晶片股背後嗰粒磁鐵",
+      "subtitle": "",
+      "fullTitle": "中國考慮禁稀土,稀土股點解升完即跌?北京要卡嘅唔係礦,係你晶片股背後嗰粒磁鐵",
+      "summary": "北京考慮禁稀土,仲考慮管制含中國稀土嘅外國晶片設備。MP 消息日盤中升 11.2%、收市跌 1.8%;文章認為壓力落喺晶片設備股。",
+      "section": "深度研究",
+      "topics": [
+        "中美",
+        "AI 晶片"
+      ],
+      "tickers": [
+        "MP",
+        "LRCX",
+        "AMAT",
+        "KLAC",
+        "ASML"
+      ],
+      "dateLabel": "2026年12月24日",
+      "shortDate": "12/24",
+      "url": "https://www.cashmate.hk/post/china-rare-earth-ban-chip-equipment"
+    },
+    {
+      "id": "bitcoin-below-realized-price-quantum-lock",
+      "title": "比特幣跌到持幣者平均都蝕緊錢",
+      "subtitle": "歷史四次跌穿都升得返,點解今次你要等嘅唔係時間,係一次換鎖?",
+      "fullTitle": "比特幣跌到持幣者平均都蝕緊錢｜歷史四次跌穿都升得返,點解今次你要等嘅唔係時間,係一次換鎖?",
+      "summary": "比特幣 12 月初跌穿約 51,000 美元嘅全市平均成本,第四季跌約 46.5%;文章認為今次除咗高息同 ETF 走資,仲有一個時間醫唔好嘅換鎖問題。",
+      "section": "深度研究",
+      "topics": [
+        "比特幣",
+        "利率"
+      ],
+      "tickers": [
+        "IBIT",
+        "MSTR",
+        "COIN",
+        "MARA",
+        "HOOD"
+      ],
+      "dateLabel": "2026年12月23日",
+      "shortDate": "12/23",
+      "url": "https://www.cashmate.hk/post/bitcoin-below-realized-price-quantum-lock"
+    },
+    {
+      "id": "berkshire-delta-amex-miles",
+      "title": "巴菲特最憎航空股,巴郡喺佢身後買夠一成 Delta",
+      "subtitle": "押嘅唔係油價,係你碌卡儲嘅里數?",
+      "fullTitle": "巴菲特最憎航空股,巴郡喺佢身後買夠一成 Delta｜押嘅唔係油價,係你碌卡儲嘅里數?",
+      "summary": "Delta 2025 年收 Amex 聯名卡分成 82 億美元,大過全年約 50 億美元稅前利潤;巴郡喺巴菲特離世後將 Delta 持股推過 10.6%,同時持有 Amex 22.6%。",
+      "section": "深度研究",
+      "topics": [
+        "油價"
+      ],
+      "tickers": [
+        "DAL",
+        "AXP",
+        "BRK.B",
+        "UAL",
+        "AAL"
+      ],
+      "dateLabel": "2026年12月22日",
+      "shortDate": "12/22",
+      "url": "https://www.cashmate.hk/post/berkshire-delta-amex-miles"
+    },
+    {
+      "id": "nvidia-kill-switch-lutnick-rally",
+      "title": "Nvidia 彈 12% 唔係黃仁勳過關",
+      "subtitle": "美國要晶片「入中國就熄機」,你揸住驚乜?",
+      "fullTitle": "Nvidia 彈 12% 唔係黃仁勳過關｜美國要晶片「入中國就熄機」,你揸住驚乜?",
+      "summary": "Nvidia 12/17 升 11.75%,同日 AMD 升 11.6%、標普 500 升 3.19%;文章認為風險冇消失,而係由 CEO 搬咗去晶片產品本身。",
+      "section": "深度研究",
+      "topics": [
+        "AI 晶片",
+        "中美"
+      ],
+      "tickers": [
+        "NVDA",
+        "AMD",
+        "INTC",
+        "SMH"
+      ],
+      "dateLabel": "2026年12月21日",
+      "shortDate": "12/21",
+      "url": "https://www.cashmate.hk/post/nvidia-kill-switch-lutnick-rally"
+    },
+    {
+      "id": "burry-tencent-alibaba-share-issuance",
+      "title": "騰訊阿里齊齊腰斬,估中金融海嘯嘅大淡空只執一隻!你揸嗰隻,係佢肯執定係唔肯返轉頭?",
+      "subtitle": "",
+      "fullTitle": "騰訊阿里齊齊腰斬,估中金融海嘯嘅大淡空只執一隻!你揸嗰隻,係佢肯執定係唔肯返轉頭?",
+      "summary": "騰訊上季燒走 691 億人民幣,係阿里兩倍,Michael Burry 仍然增持;阿里 8 月發新股集資 800 億港元,佢就話唔返去。四把尺量返你手上嘅港股。",
+      "section": "深度研究",
+      "topics": [
+        "AI",
+        "中美"
+      ],
+      "tickers": [
+        "BABA",
+        "TCEHY",
+        "JD",
+        "KWEB"
+      ],
+      "dateLabel": "2026年12月20日",
+      "shortDate": "12/20",
+      "url": "https://www.cashmate.hk/post/burry-tencent-alibaba-share-issuance"
+    },
+    {
+      "id": "us-stock-weekly-2026-12-18",
+      "title": "上星期跌 3.13%、今個星期升 3.13%：指數打和，點解近七成股票仲未翻身？【美股週報 12/14–12/18】",
+      "subtitle": "",
+      "fullTitle": "上星期跌 3.13%、今個星期升 3.13%：指數打和，點解近七成股票仲未翻身？【美股週報 12/14–12/18】",
+      "summary": "美股週報 12/14–12/18：SPY 升 3.13%，剛好追返上星期跌幅，但兩星期計只有 31.0% 股票上升；費半 SOXX 升 11.21%，住宅建築 ETF 跌 7.92%。",
+      "section": "美股週報",
+      "topics": [
+        "AI 晶片",
+        "聯儲局",
+        "美債",
+        "Anthropic"
+      ],
+      "tickers": [
+        "CRWV",
+        "NVDA",
+        "MU",
+        "ORCL",
+        "LEN"
+      ],
+      "dateLabel": "2026年12月19日",
+      "shortDate": "12/19",
+      "url": "https://www.cashmate.hk/post/us-stock-weekly-2026-12-18"
+    },
+    {
+      "id": "ai-hackers-banks-app-outage-your-money",
+      "title": "你嘅銀行App突然停咗,落閘嗰個唔係黑客,係銀行自己",
+      "subtitle": "AI攻擊愈嚟愈快,你仲攞唔攞到錢?",
+      "fullTitle": "你嘅銀行App突然停咗,落閘嗰個唔係黑客,係銀行自己｜AI攻擊愈嚟愈快,你仲攞唔攞到錢?",
+      "summary": "渣打 12 月 5 日起停網銀,客戶冇金錢損失。Group-IB 指 54 間金融機構有 AI 入侵證據,FBI 話最快唔夠 3 小時。錢仲喺度,點解攞唔到?附自保清單。",
+      "section": "深度研究",
+      "topics": [
+        "中美",
+        "英國"
+      ],
+      "tickers": [
+        "CIBR",
+        "KBWB",
+        "PANW",
+        "CRWD",
+        "FTNT"
+      ],
+      "dateLabel": "2026年12月19日",
+      "shortDate": "12/19",
+      "url": "https://www.cashmate.hk/post/ai-hackers-banks-app-outage-your-money"
+    },
+    {
+      "id": "qqq-anthropic-nasdaq-100-forced-buying",
+      "title": "Claude 母公司 Anthropic 入納指,你嘅 QQQ 自動掃貨",
+      "subtitle": "唔係執平貨,係幫人接貨?",
+      "fullTitle": "Claude 母公司 Anthropic 入納指,你嘅 QQQ 自動掃貨｜唔係執平貨,係幫人接貨?",
+      "summary": "追蹤納指 100 嘅基金要喺 12/18 收市買約 127 億美元 Anthropic,但 12/15 起最多 3.03 億股解禁;SpaceX 入指數首日跌 6.8%,不足一個月跌三成。",
+      "section": "深度研究",
+      "topics": [
+        "Anthropic",
+        "IPO",
+        "SpaceX"
+      ],
+      "tickers": [
+        "ANT",
+        "QQQ",
+        "SPCX",
+        "CRWV",
+        "IGV"
+      ],
+      "dateLabel": "2026年12月18日",
+      "shortDate": "12/18",
+      "url": "https://www.cashmate.hk/post/qqq-anthropic-nasdaq-100-forced-buying"
+    },
+    {
+      "id": "yen-162-japan-intervention-rate-gap",
+      "title": "日圓跌穿162",
+      "subtitle": "日本加息、出手都救唔返,你等緊嘅反彈,話事嘅唔喺東京",
+      "fullTitle": "日圓跌穿162｜日本加息、出手都救唔返,你等緊嘅反彈,話事嘅唔喺東京",
+      "summary": "日本今年加息兩次、兩輪干預用咗 ¥27.13 萬億,美元兌日圓 12 月 15 日盤中仍見 162.14;文章認為關鍵係聯儲局同步加到 4.00%–4.25%。",
+      "section": "深度研究",
+      "topics": [
+        "利率",
+        "聯儲局"
+      ],
+      "tickers": [
+        "FXY",
+        "EWJ",
+        "DXJ",
+        "SPY",
+        "QQQ"
+      ],
+      "dateLabel": "2026年12月17日",
+      "shortDate": "12/17",
+      "url": "https://www.cashmate.hk/post/yen-162-japan-intervention-rate-gap"
+    },
+    {
+      "id": "uk-mortgage-boe-hike-fix-inversion",
+      "title": "你嘅英國按揭:英倫銀行加息前夕,五年定息竟然平過兩年",
+      "subtitle": "點解鎖耐啲唔係慳錢?",
+      "fullTitle": "你嘅英國按揭:英倫銀行加息前夕,五年定息竟然平過兩年｜點解鎖耐啲唔係慳錢?",
+      "summary": "英倫銀行議息前夕,五年定息平均 5.94% 自 6 月以嚟首次低過兩年 5.95%;文章指價錢早由掉期市場定咗,£25 萬按揭每月只差約 £1.5。",
+      "section": "深度研究",
+      "topics": [
+        "英國",
+        "樓市",
+        "利率"
+      ],
+      "tickers": [
+        "FXB",
+        "EWU",
+        "LYG",
+        "NWG",
+        "BCS"
+      ],
+      "dateLabel": "2026年12月16日",
+      "shortDate": "12/16",
+      "url": "https://www.cashmate.hk/post/uk-mortgage-boe-hike-fix-inversion"
+    },
+    {
+      "id": "hsbc-prime-hike-bank-stocks-bear-market",
+      "title": "滙豐加P都止唔到跌,股價距高位近三成",
+      "subtitle": "唔係怕壞賬,係你張按揭同你嘅定期夾住佢",
+      "fullTitle": "滙豐加P都止唔到跌,股價距高位近三成｜唔係怕壞賬,係你張按揭同你嘅定期夾住佢",
+      "summary": "滙豐 12 月 11 日加P至 5.125%,ADR 距 8 月高位仍跌 28%。H按封頂 3.375% 低過一個月 HIBOR 3.645%,定期存款佔比升到 38%。",
+      "section": "深度研究",
+      "topics": [
+        "利率",
+        "聯儲局",
+        "美債"
+      ],
+      "tickers": [
+        "HSBC",
+        "JPM",
+        "BAC",
+        "GS",
+        "KBE"
+      ],
+      "dateLabel": "2026年12月15日",
+      "shortDate": "12/15",
+      "url": "https://www.cashmate.hk/post/hsbc-prime-hike-bank-stocks-bear-market"
+    },
+    {
+      "id": "new-world-rights-issue-cheng-family",
+      "title": "新世界9毫供股其實唔平",
+      "subtitle": "你唔供，蝕嘅唔係供股錢，係你嗰份",
+      "fullTitle": "新世界9毫供股其實唔平｜你唔供，蝕嘅唔係供股錢，係你嗰份",
+      "summary": "新世界 0.9 元供股唔係大平賣：按 2.50 元收市計理論除權價約 1.03 元，只平約 12.9%；唔供嘅人持股比例剩原來十二分一。",
+      "section": "深度研究",
+      "topics": [
+        "樓市"
+      ],
+      "tickers": [],
+      "dateLabel": "2026年12月14日",
+      "shortDate": "12/14",
+      "url": "https://www.cashmate.hk/post/new-world-rights-issue-cheng-family"
+    },
+    {
+      "id": "oracle-earnings-ellison-pledged-shares",
+      "title": "甲骨文放榜唔係考訂單，係考錢",
+      "subtitle": "佢借唔借到錢，點解你嘅 AI 股都有份？",
+      "fullTitle": "甲骨文放榜唔係考訂單，係考錢｜佢借唔借到錢，點解你嘅 AI 股都有份？",
+      "summary": "甲骨文放榜前期權預計上落約 15%，係 2011 年以嚟最大；上季自由現金流負 50 億美元，仲發咗 200 億美元新股，聯合創辦人 Ellison 押咗 4.13 億股借錢。",
+      "section": "深度研究",
+      "topics": [
+        "AI 晶片",
+        "OpenAI"
+      ],
+      "tickers": [
+        "ORCL",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV"
+      ],
+      "dateLabel": "2026年12月13日",
+      "shortDate": "12/13",
+      "url": "https://www.cashmate.hk/post/oracle-earnings-ellison-pledged-shares"
+    },
+    {
+      "id": "us-stock-weekly-2026-12-11",
+      "title": "Broadcom 升 10.6%、Nvidia 跌 8.1%：市場唔再問 AI 有冇需求，而係問邊個俾錢【美股週報 12/7–12/11】",
+      "subtitle": "",
+      "fullTitle": "Broadcom 升 10.6%、Nvidia 跌 8.1%：市場唔再問 AI 有冇需求，而係問邊個俾錢【美股週報 12/7–12/11】",
+      "summary": "美股週報 12/7–12/11：SPY 跌 3.13%，只有 20.1% 股票升；Broadcom 升 10.60%、Nvidia 跌 8.13%，Nscale 停工令市場轉問 AI 數據中心嘅錢邊個出。",
+      "section": "美股週報",
+      "topics": [
+        "聯儲局",
+        "AI 晶片",
+        "美債",
+        "Anthropic"
+      ],
+      "tickers": [
+        "AVGO",
+        "NVDA",
+        "MU",
+        "META",
+        "TSLA"
+      ],
+      "dateLabel": "2026年12月12日",
+      "shortDate": "12/12",
+      "url": "https://www.cashmate.hk/post/us-stock-weekly-2026-12-11"
+    },
+    {
+      "id": "oil-plunge-eisenkot-iran-war-not-over",
+      "title": "油價一日插 6%,唔係因為戰爭完咗",
+      "subtitle": "以色列換咗總理,點解你嘅油費同息口仲未甩身?",
+      "fullTitle": "油價一日插 6%,唔係因為戰爭完咗｜以色列換咗總理,點解你嘅油費同息口仲未甩身?",
+      "summary": "Brent 一日跌 6% 收 84.77 美元,係 8 月以嚟最低;但新總理 Eisenkot 撐美以聯手行動,眾議院 213 對 208 嘅限戰決議對特朗普冇法律約束力。",
+      "section": "深度研究",
+      "topics": [
+        "油價",
+        "能源",
+        "聯儲局",
+        "利率"
+      ],
+      "tickers": [
+        "USO",
+        "XLE",
+        "XOM",
+        "CVX",
+        "JETS"
+      ],
+      "dateLabel": "2026年12月12日",
+      "shortDate": "12/12",
+      "url": "https://www.cashmate.hk/post/oil-plunge-eisenkot-iran-war-not-over"
+    },
+    {
+      "id": "nscale-anthropic-datacenter-pause-nvidia",
+      "title": "Claude 母公司 450 億算力基地停工",
+      "subtitle": "唔係冇人用 AI,係錢未到位:你嘅 AI 股排邊層?",
+      "fullTitle": "Claude 母公司 450 億算力基地停工｜唔係冇人用 AI,係錢未到位:你嘅 AI 股排邊層?",
+      "summary": "Nscale 暫停 Anthropic 數據中心工程等融資,同一日 Anthropic 只跌 1.92%、博通升 1.99%,Nebius 跌 9.87%、Applied Digital 跌 10.8%。",
+      "section": "深度研究",
+      "topics": [
+        "Anthropic",
+        "AI 晶片"
+      ],
+      "tickers": [
+        "ANT",
+        "NVDA",
+        "CRWV",
+        "NBIS",
+        "CAT"
+      ],
+      "dateLabel": "2026年12月11日",
+      "shortDate": "12/11",
+      "url": "https://www.cashmate.hk/post/nscale-anthropic-datacenter-pause-nvidia"
+    },
+    {
+      "id": "lululemon-nike-ceo-quits-shoes",
+      "title": "Lululemon 請 Nike 老將,第一刀竟然唔賣鞋",
+      "subtitle": "股價跌一半,你以為好平,其實平喺邊?",
+      "fullTitle": "Lululemon 請 Nike 老將,第一刀竟然唔賣鞋｜股價跌一半,你以為好平,其實平喺邊?",
+      "summary": "Nike 老將 Heidi O'Neill 接手 Lululemon,第一份業績宣佈停售波鞋;美洲同店跌 19%,每股盈利 1.74 美元入面 0.56 美元係關稅退款連利息。",
+      "section": "深度研究",
+      "topics": [
+        "中美"
+      ],
+      "tickers": [
+        "LULU",
+        "NKE",
+        "ONON",
+        "DECK",
+        "UAA"
+      ],
+      "dateLabel": "2026年12月10日",
+      "shortDate": "12/10",
+      "url": "https://www.cashmate.hk/post/lululemon-nike-ceo-quits-shoes"
+    },
+    {
+      "id": "hk-mortgage-hibor-above-cap-fed-hike",
+      "title": "你嘅H按早就變咗P按",
+      "subtitle": "加唔加供唔係睇聯儲局,係睇銀行仲忍得幾耐?",
+      "fullTitle": "你嘅H按早就變咗P按｜加唔加供唔係睇聯儲局,係睇銀行仲忍得幾耐?",
+      "summary": "1個月HIBOR 由 2.77% 升到 3.57%,已高過主流H按封頂息 3.25%;文章指H按實際跟緊 P,月供加唔加要睇銀行會唔會郁 P。",
+      "section": "深度研究",
+      "topics": [
+        "樓市",
+        "利率",
+        "聯儲局"
+      ],
+      "tickers": [
+        "EWH",
+        "HSBC",
+        "FXI",
+        "SPY"
+      ],
+      "dateLabel": "2026年12月09日",
+      "shortDate": "12/09",
+      "url": "https://www.cashmate.hk/post/hk-mortgage-hibor-above-cap-fed-hike"
+    },
+    {
+      "id": "tesla-spacex-merger-collapse-premium",
+      "title": "Tesla 合併告吹,股東應該鬆一口氣?",
+      "subtitle": "一日劈 10%:你揸嘅一直係張「SpaceX 入場飛」",
+      "fullTitle": "Tesla 合併告吹,股東應該鬆一口氣?｜一日劈 10%:你揸嘅一直係張「SpaceX 入場飛」",
+      "summary": "Tesla 同 SpaceX 終止合併談判,Tesla 一日跌 10.36%、SpaceX 只跌 2.89%;1 股 Tesla 由值 3.06 股 SpaceX 跌到 2.87 股,市值一日少約 1,680 億美元。",
+      "section": "深度研究",
+      "topics": [
+        "SpaceX"
+      ],
+      "tickers": [
+        "TSLA",
+        "SPCX",
+        "ARKK",
+        "XLY",
+        "QQQ"
+      ],
+      "dateLabel": "2026年12月08日",
+      "shortDate": "12/08",
+      "url": "https://www.cashmate.hk/post/tesla-spacex-merger-collapse-premium"
+    },
+    {
+      "id": "spacex-shotwell-trades-pay-contractor-stocks",
+      "title": "摩根大通戴蒙：美國瞓着咗！萬億支票買唔返焊工，你仲信再工業化會救你嘅股票？",
+      "subtitle": "",
+      "fullTitle": "摩根大通戴蒙：美國瞓着咗！萬億支票買唔返焊工，你仲信再工業化會救你嘅股票？",
+      "summary": "列根國防論壇上，戴蒙話美國瞓着咗、要將 1.5 萬億計劃再加大；Shotwell 話擠奶機零件大多來自中國。工程承包股由 52 週高位最多跌 70%。",
+      "section": "深度研究",
+      "topics": [
+        "SpaceX"
+      ],
+      "tickers": [
+        "SPCX",
+        "STRL",
+        "FIX",
+        "PWR",
+        "MTZ"
+      ],
+      "dateLabel": "2026年12月06日",
+      "shortDate": "12/06",
+      "url": "https://www.cashmate.hk/post/spacex-shotwell-trades-pay-contractor-stocks"
+    },
+    {
+      "id": "nvidia-late-10q-material-weakness",
+      "title": "Nvidia 遲交季報唔係做假數,係人出事",
+      "subtitle": "你揸住佢,最驚嘅係邊一句?",
+      "fullTitle": "Nvidia 遲交季報唔係做假數,係人出事｜你揸住佢,最驚嘅係邊一句?",
+      "summary": "Nvidia 遲交季報唔係因為舊數錯:NT 10-Q 承認管理層未能定立最高層風氣,PwC 內控報告不應再被依賴;股價 12 月 4 日跌 7.81%。",
+      "section": "深度研究",
+      "topics": [
+        "AI 晶片",
+        "中美"
+      ],
+      "tickers": [
+        "NVDA",
+        "SMCI",
+        "AMD",
+        "AVGO",
+        "TSM"
+      ],
+      "dateLabel": "2026年12月06日",
+      "shortDate": "12/06",
+      "url": "https://www.cashmate.hk/post/nvidia-late-10q-material-weakness"
+    },
+    {
+      "id": "us-stock-weekly-2026-12-04",
+      "title": "網安股一週升 14%、比特幣 ETF 跌 18.6%：一份量子警告撕裂美股【美股週報 11/30–12/4】",
+      "subtitle": "",
+      "fullTitle": "網安股一週升 14%、比特幣 ETF 跌 18.6%：一份量子警告撕裂美股【美股週報 11/30–12/4】",
+      "summary": "美股週報 11/30–12/4：SPY 全週 -0.03%，但網安 CIBR 升 14.11%、比特幣 ETF IBIT 跌 18.64%；NVDA 跌 7.76%，11 月非農倒退 6,000 人。",
+      "section": "美股週報",
+      "topics": [
+        "聯儲局",
+        "比特幣",
+        "AI 晶片",
+        "Anthropic"
+      ],
+      "tickers": [
+        "NVDA",
+        "MSFT",
+        "CRWD",
+        "NET",
+        "ANT"
+      ],
+      "dateLabel": "2026年12月05日",
+      "shortDate": "12/05",
+      "url": "https://www.cashmate.hk/post/us-stock-weekly-2026-12-04"
+    },
+    {
+      "id": "openai-revenue-stall-anthropic-vs-oracle",
+      "title": "ChatGPT 母公司收入停咗,AI 股唔係齊跌",
+      "subtitle": "你手上嗰隻,張單係咪 OpenAI 簽?",
+      "fullTitle": "ChatGPT 母公司收入停咗,AI 股唔係齊跌｜你手上嗰隻,張單係咪 OpenAI 簽?",
+      "summary": "WSJ 報 OpenAI 年化收入停喺約 500 億美元;同一日 Anthropic 收市升 4.10%,甲骨文跌 9.44%、CoreWeave 跌 12.23%,AI 股按同 OpenAI 綁得幾緊分高低。",
+      "section": "深度研究",
+      "topics": [
+        "OpenAI",
+        "Anthropic"
+      ],
+      "tickers": [
+        "ORCL",
+        "CRWV",
+        "ANT",
+        "NVDA",
+        "AVGO"
+      ],
+      "dateLabel": "2026年12月05日",
+      "shortDate": "12/05",
+      "url": "https://www.cashmate.hk/post/openai-revenue-stall-anthropic-vs-oracle"
+    }
+  ]
+}

@@ -6,11 +6,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="HK Dashboard">
-  <meta name="description" content="Kobo / iPad 多頁日常資訊儀表板：香港天氣、城巴九巴實時到站、美股即時報價、外匯加密、航班動態、中國萬年曆及實時社交熱話推送。">
+  <meta name="description" content="Kobo / iPad 多頁日常資訊儀表板：香港天氣、城巴九巴實時到站、美股即時報價、外匯加密、航班動態、中國萬年曆、實時社交熱話及 CashMate 深度財經研究。">
   <title>HK Daily Dashboard · Kobo &amp; iPad</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e3a5f'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='17' font-weight='bold' fill='%23f4f1ea'%3EK%3C/text%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231e3a5f'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-family='Georgia,serif' font-size='92' font-weight='bold' fill='%23f4f1ea'%3EK%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
   <main class="page" id="swipe-root">
@@ -54,6 +54,7 @@
           <button type="button" class="nav-tab" data-page="4">航班動態</button>
           <button type="button" class="nav-tab" data-page="5">萬年曆</button>
           <button type="button" class="nav-tab" data-page="6">社交熱話<span class="tab-alert-dot" id="trends-tab-dot"></span></button>
+          <button type="button" class="nav-tab" data-page="7">財經研究</button>
         </div>
         <button type="button" class="nav-arrow" id="nav-next" aria-label="下一頁">›</button>
       </div>
@@ -481,6 +482,45 @@
       </section>
     </div>
 
+    <!-- ==================== PAGE 8: 財經深度研究（cashmate.hk） ==================== -->
+    <div class="page-panel" id="panel-7" data-page-index="7">
+      <section class="section-block" aria-label="CashMate 深度財經研究">
+        <div class="section-bar">
+          <span class="section-heading"><span class="section-accent-bar research-accent"></span>深度財經研究 · CashMate</span>
+          <span class="section-sub">
+            <span id="cashmate-updated-sub">美股個股 · 行業 · 宏觀分析</span>
+            <a class="ctrl-btn inline-mini-btn cm-ext-btn" href="https://www.cashmate.hk/finance" target="_blank" rel="noopener">原站 ↗</a>
+            <button type="button" class="ctrl-btn inline-mini-btn" id="cashmate-refresh-btn">↻ 刷新</button>
+          </span>
+        </div>
+
+        <!-- 主題篩選列 -->
+        <div class="trends-filter-bar" id="cashmate-filter-bar">
+          <button type="button" class="q-pill active-pill" data-cmcat="all">全部文章</button>
+          <button type="button" class="q-pill" data-cmcat="深度研究">深度研究</button>
+          <button type="button" class="q-pill" data-cmcat="美股週報">美股週報</button>
+          <button type="button" class="q-pill" data-cmcat="ai">AI · 晶片</button>
+          <button type="button" class="q-pill" data-cmcat="macro">宏觀 · 利率</button>
+          <button type="button" class="q-pill" data-cmcat="crypto">比特幣</button>
+        </div>
+
+        <!-- 最新頭條研究卡片 -->
+        <div class="cm-hero-card" id="cashmate-hero">
+          <div class="eta-empty">載入 CashMate 深度研究文章中...</div>
+        </div>
+
+        <!-- 文章列表（橫向 2 欄 / 直向單欄雜誌風） -->
+        <div class="cm-list-wrap" id="cashmate-list-wrap"></div>
+
+        <div class="cm-footer-row">
+          <button type="button" class="ctrl-btn cm-more-btn" id="cashmate-more-btn" style="display:none;">顯示更多文章</button>
+          <div class="cm-attribution">
+            資料來源：<a href="https://www.cashmate.hk/finance" target="_blank" rel="noopener">cashmate.hk</a>（CoCo哥 深度財經研究）· 點擊文章標題閱讀全文 · 點擊股票代號即查即時報價 · 僅供參考，不構成投資建議
+          </div>
+        </div>
+      </section>
+    </div>
+
     <!-- 頁碼圓點指示與頁尾 -->
     <div class="page-dots-bar" id="page-dots-bar">
       <span class="p-dot active" data-page="0"></span>
@@ -490,6 +530,7 @@
       <span class="p-dot" data-page="4"></span>
       <span class="p-dot" data-page="5"></span>
       <span class="p-dot" data-page="6"></span>
+      <span class="p-dot" data-page="7"></span>
       <span class="swipe-hint">← 左右滑動或點選上方頁籤切換頁面 →</span>
     </div>
 
@@ -500,7 +541,7 @@
 
   </main>
 
-  <script src="lunar.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="lunar.js?v=14"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

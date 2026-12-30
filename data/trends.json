@@ -188,7 +188,7 @@
         "summary": "",
         "metric": "100+ 搜尋",
         "score": 100,
-        "surging": false,
+        "surging": true,
         "url": "https://trends.google.com/trending?geo=HK"
       },
       {
@@ -548,7 +548,7 @@
         "surgePct": 121,
         "score": 64,
         "surging": true,
-        "url": "https://finance.yahoo.com/quote/XRX"
+        "url": "https://finance.yahoo.com/quote/GOOGL"
       },
       {
         "id": "wsb:GOOGL",
