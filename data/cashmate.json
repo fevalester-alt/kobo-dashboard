@@ -1,10 +1,30 @@
 {
-  "updatedAt": "2026-12-31T07:20:50+08:00",
-  "updatedLabel": "12月31日 07:20 HKT",
+  "updatedAt": "2026-12-31T11:48:18+08:00",
+  "updatedLabel": "12月31日 11:48 HKT",
   "source": "cashmate.hk",
   "sourceUrl": "https://www.cashmate.hk/finance",
   "count": 30,
   "articles": [
+    {
+      "id": "spacex-claude-grok-customer-b-90-days",
+      "title": "SpaceX 被揭偷師 Claude",
+      "subtitle": "你揸 SPCX 驚嘅唔係官司,係最大客戶 90 日走得?",
+      "fullTitle": "SpaceX 被揭偷師 Claude｜你揸 SPCX 驚嘅唔係官司,係最大客戶 90 日走得?",
+      "summary": "Grok 被揭用 Claude 答案訓練超過一年,但被抄嘅 Anthropic 佔 SpaceX 第三季收入 34.5%,全速每月租金約 31 億美元,2027 年 1 月/3 月後 90 日通知可以取消。",
+      "section": "深度研究",
+      "topics": [
+        "SpaceX",
+        "Anthropic"
+      ],
+      "tickers": [
+        "SPCX",
+        "ANT",
+        "TSLA"
+      ],
+      "dateLabel": "2026年12月31日",
+      "shortDate": "12/31",
+      "url": "https://www.cashmate.hk/post/spacex-claude-grok-customer-b-90-days"
+    },
     {
       "id": "google-gemini-code-theft",
       "title": "Google 被偷嘅唔係你個 Gmail,係 Gemini 個「腦」?",
@@ -638,28 +658,6 @@
       "dateLabel": "2026年12月05日",
       "shortDate": "12/05",
       "url": "https://www.cashmate.hk/post/us-stock-weekly-2026-12-04"
-    },
-    {
-      "id": "openai-revenue-stall-anthropic-vs-oracle",
-      "title": "ChatGPT 母公司收入停咗,AI 股唔係齊跌",
-      "subtitle": "你手上嗰隻,張單係咪 OpenAI 簽?",
-      "fullTitle": "ChatGPT 母公司收入停咗,AI 股唔係齊跌｜你手上嗰隻,張單係咪 OpenAI 簽?",
-      "summary": "WSJ 報 OpenAI 年化收入停喺約 500 億美元;同一日 Anthropic 收市升 4.10%,甲骨文跌 9.44%、CoreWeave 跌 12.23%,AI 股按同 OpenAI 綁得幾緊分高低。",
-      "section": "深度研究",
-      "topics": [
-        "OpenAI",
-        "Anthropic"
-      ],
-      "tickers": [
-        "ORCL",
-        "CRWV",
-        "ANT",
-        "NVDA",
-        "AVGO"
-      ],
-      "dateLabel": "2026年12月05日",
-      "shortDate": "12/05",
-      "url": "https://www.cashmate.hk/post/openai-revenue-stall-anthropic-vs-oracle"
     }
   ]
 }
