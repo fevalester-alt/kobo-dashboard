@@ -1,10 +1,31 @@
 {
-  "updatedAt": "2027-01-01T03:44:54+08:00",
-  "updatedLabel": "01月01日 03:44 HKT",
+  "updatedAt": "2027-01-01T09:14:25+08:00",
+  "updatedLabel": "01月01日 09:14 HKT",
   "source": "cashmate.hk",
   "sourceUrl": "https://www.cashmate.hk/finance",
   "count": 30,
   "articles": [
+    {
+      "id": "copper-tariff-us-stockpile-who-gets-paid",
+      "title": "銅價一晚飆近兩成,你嘅銅礦股點解未必有份?",
+      "subtitle": "關稅加價嘅唔係全世界嘅銅,係美國倉嗰堆",
+      "fullTitle": "銅價一晚飆近兩成,你嘅銅礦股點解未必有份?｜關稅加價嘅唔係全世界嘅銅,係美國倉嗰堆",
+      "summary": "美國精煉銅關稅 2027 年起 15%、2028 年升至 30%;紐約對倫敦溢價約 900–1,063 美元,只食咗一半關稅,Freeport 升 12.5%、南方銅業只升 4.5%。",
+      "section": "深度研究",
+      "topics": [
+        "能源"
+      ],
+      "tickers": [
+        "FCX",
+        "SCCO",
+        "HBM",
+        "CPER",
+        "COPX"
+      ],
+      "dateLabel": "2027年01月01日",
+      "shortDate": "01/01",
+      "url": "https://www.cashmate.hk/post/copper-tariff-us-stockpile-who-gets-paid"
+    },
     {
       "id": "spacex-claude-grok-customer-b-90-days",
       "title": "SpaceX 被揭偷師 Claude",
@@ -634,30 +655,6 @@
       "dateLabel": "2026年12月06日",
       "shortDate": "12/06",
       "url": "https://www.cashmate.hk/post/nvidia-late-10q-material-weakness"
-    },
-    {
-      "id": "us-stock-weekly-2026-12-04",
-      "title": "網安股一週升 14%、比特幣 ETF 跌 18.6%：一份量子警告撕裂美股【美股週報 11/30–12/4】",
-      "subtitle": "",
-      "fullTitle": "網安股一週升 14%、比特幣 ETF 跌 18.6%：一份量子警告撕裂美股【美股週報 11/30–12/4】",
-      "summary": "美股週報 11/30–12/4：SPY 全週 -0.03%，但網安 CIBR 升 14.11%、比特幣 ETF IBIT 跌 18.64%；NVDA 跌 7.76%，11 月非農倒退 6,000 人。",
-      "section": "美股週報",
-      "topics": [
-        "聯儲局",
-        "比特幣",
-        "AI 晶片",
-        "Anthropic"
-      ],
-      "tickers": [
-        "NVDA",
-        "MSFT",
-        "CRWD",
-        "NET",
-        "ANT"
-      ],
-      "dateLabel": "2026年12月05日",
-      "shortDate": "12/05",
-      "url": "https://www.cashmate.hk/post/us-stock-weekly-2026-12-04"
     }
   ]
 }
