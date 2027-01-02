@@ -1,10 +1,33 @@
 {
-  "updatedAt": "2027-01-02T11:07:53+08:00",
-  "updatedLabel": "01月02日 11:07 HKT",
+  "updatedAt": "2027-01-02T18:43:09+08:00",
+  "updatedLabel": "01月02日 18:43 HKT",
   "source": "cashmate.hk",
   "sourceUrl": "https://www.cashmate.hk/finance",
   "count": 30,
   "articles": [
+    {
+      "id": "us-stock-weekly-2026-12-31",
+      "title": "標普四連跌送別 2026,科技股得網絡安全逆市升 —— 10 年期 5.21% 係 1999 年以嚟最高年尾【美股週報 12/28–12/31】",
+      "subtitle": "",
+      "fullTitle": "標普四連跌送別 2026,科技股得網絡安全逆市升 —— 10 年期 5.21% 係 1999 年以嚟最高年尾【美股週報 12/28–12/31】",
+      "summary": "美股週報 12/28–12/31:標普四日全跌,SPY 跌 2.27%,只有 20.5% 股票升;10 年期美債收 5.21%,Micron 跌 10.54%,網絡安全 CIBR 升 2.99%。",
+      "section": "美股週報",
+      "topics": [
+        "聯儲局",
+        "美債",
+        "記憶體"
+      ],
+      "tickers": [
+        "MU",
+        "RBRK",
+        "S",
+        "FCX",
+        "GOOGL"
+      ],
+      "dateLabel": "2027年01月02日",
+      "shortDate": "01/02",
+      "url": "https://www.cashmate.hk/post/us-stock-weekly-2026-12-31"
+    },
     {
       "id": "nvidia-nemotron-free-model-google-tpu",
       "title": "Nvidia 要送免費 AI 模型,頭號對手唔係 Claude",
@@ -634,27 +657,6 @@
       "dateLabel": "2026年12月08日",
       "shortDate": "12/08",
       "url": "https://www.cashmate.hk/post/tesla-spacex-merger-collapse-premium"
-    },
-    {
-      "id": "spacex-shotwell-trades-pay-contractor-stocks",
-      "title": "摩根大通戴蒙：美國瞓着咗！萬億支票買唔返焊工，你仲信再工業化會救你嘅股票？",
-      "subtitle": "",
-      "fullTitle": "摩根大通戴蒙：美國瞓着咗！萬億支票買唔返焊工，你仲信再工業化會救你嘅股票？",
-      "summary": "列根國防論壇上，戴蒙話美國瞓着咗、要將 1.5 萬億計劃再加大；Shotwell 話擠奶機零件大多來自中國。工程承包股由 52 週高位最多跌 70%。",
-      "section": "深度研究",
-      "topics": [
-        "SpaceX"
-      ],
-      "tickers": [
-        "SPCX",
-        "STRL",
-        "FIX",
-        "PWR",
-        "MTZ"
-      ],
-      "dateLabel": "2026年12月06日",
-      "shortDate": "12/06",
-      "url": "https://www.cashmate.hk/post/spacex-shotwell-trades-pay-contractor-stocks"
     }
   ]
 }
