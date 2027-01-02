@@ -1,10 +1,32 @@
 {
-  "updatedAt": "2027-01-02T06:50:58+08:00",
-  "updatedLabel": "01月02日 06:50 HKT",
+  "updatedAt": "2027-01-02T11:07:53+08:00",
+  "updatedLabel": "01月02日 11:07 HKT",
   "source": "cashmate.hk",
   "sourceUrl": "https://www.cashmate.hk/finance",
   "count": 30,
   "articles": [
+    {
+      "id": "nvidia-nemotron-free-model-google-tpu",
+      "title": "Nvidia 要送免費 AI 模型,頭號對手唔係 Claude",
+      "subtitle": "你揸 Nvidia 定 Anthropic,驚錯對象?",
+      "fullTitle": "Nvidia 要送免費 AI 模型,頭號對手唔係 Claude｜你揸 Nvidia 定 Anthropic,驚錯對象?",
+      "summary": "Nvidia 全年跌 27.7%,推出免費 Nemotron 4 模型;JPMorgan 預計 2027 年 Google TPU 出貨 950 萬粒,直逼 Nvidia 1,030 萬粒。文章拆解 Claude 點解只係被波及。",
+      "section": "深度研究",
+      "topics": [
+        "AI 晶片",
+        "Anthropic"
+      ],
+      "tickers": [
+        "NVDA",
+        "ANT",
+        "GOOGL",
+        "AMZN",
+        "MSFT"
+      ],
+      "dateLabel": "2027年01月02日",
+      "shortDate": "01/02",
+      "url": "https://www.cashmate.hk/post/nvidia-nemotron-free-model-google-tpu"
+    },
     {
       "id": "copper-tariff-us-stockpile-who-gets-paid",
       "title": "銅價一晚飆近兩成,你嘅銅礦股點解未必有份?",
@@ -633,28 +655,6 @@
       "dateLabel": "2026年12月06日",
       "shortDate": "12/06",
       "url": "https://www.cashmate.hk/post/spacex-shotwell-trades-pay-contractor-stocks"
-    },
-    {
-      "id": "nvidia-late-10q-material-weakness",
-      "title": "Nvidia 遲交季報唔係做假數,係人出事",
-      "subtitle": "你揸住佢,最驚嘅係邊一句?",
-      "fullTitle": "Nvidia 遲交季報唔係做假數,係人出事｜你揸住佢,最驚嘅係邊一句?",
-      "summary": "Nvidia 遲交季報唔係因為舊數錯:NT 10-Q 承認管理層未能定立最高層風氣,PwC 內控報告不應再被依賴;股價 12 月 4 日跌 7.81%。",
-      "section": "深度研究",
-      "topics": [
-        "AI 晶片",
-        "中美"
-      ],
-      "tickers": [
-        "NVDA",
-        "SMCI",
-        "AMD",
-        "AVGO",
-        "TSM"
-      ],
-      "dateLabel": "2026年12月06日",
-      "shortDate": "12/06",
-      "url": "https://www.cashmate.hk/post/nvidia-late-10q-material-weakness"
     }
   ]
 }
